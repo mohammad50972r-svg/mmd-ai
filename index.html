@@ -432,7 +432,7 @@ async function askAI(userText) {
   const prompt = SYSTEM_PROMPT + (context ? '\n\n' + context : '') + '\nکاربر: ' + userText + '\nدستیار:';
 
   try {
-    const res = await fetchWithTimeout('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+    const res = await fetchWithTimeout('https://g4f.dev/api/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

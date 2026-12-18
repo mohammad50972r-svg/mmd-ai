@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mmd Ai | دستیار هوشمند فارسی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08040f; --bg-2: #150a28;
+  --card: rgba(30, 18, 55, 0.65);
+  --border: rgba(168, 85, 247, 0.28);
+  --primary: #a855f7; --primary-2: #d8b4fe; --accent: #22d3ee;
+  --text: #f5f3ff; --text-2: #a89cc4; --text-3: #6b5f85;
+  --glow: rgba(168, 85, 247, 0.55);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { font-family: 'Vazirmatn', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; direction: rtl; }
+body {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(168,85,247,0.30), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 10% 110%, rgba(34,211,238,0.14), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(168,85,247,0.18), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input { font-family: inherit; }
+.hidden { display: none !important; }
+
+/* ========== WELCOME SCREEN ========== */
+#welcome { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 24px; text-align: center; position: relative; overflow: hidden; }
+.orb-wrap { position: relative; width: 200px; height: 200px; margin-bottom: 36px; display: flex; align-items: center; justify-content: center; }
+.orb {
+  width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #e0d0ff 0%, #a855f7 40%, #6d28d9 70%, #1e1b4b 100%);
+  box-shadow: 0 0 40px var(--glow), 0 0 80px rgba(168,85,247,0.4), inset -10px -10px 30px rgba(0,0,0,0.5), inset 10px 10px 30px rgba(255,255,255,0.15);
+  animation: orbFloat 3s ease-in-out infinite; position: relative;
+}
+.orb::before { content: ''; position: absolute; top: 15%; left: 20%; width: 30%; height: 30%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.8), transparent 70%); filter: blur(2px); }
+@keyframes orbFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.03); } }
+.orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--primary); opacity: 0.4; animation: ringPulse 2s ease-in-out infinite; }
+.orb-ring:nth-child(2) { animation-delay: 0.5s; }
+@keyframes ringPulse { 0% { transform: scale(0.9); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+#welcome h1 { font-size: 40px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, #fff 0%, #d8b4fe 50%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.5px; }
+#welcome .subtitle { color: var(--text-2); font-size: 16px; margin-bottom: 36px; line-height: 1.8; }
+.btn-start {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); color: #fff;
+  padding: 16px 48px; border-radius: 100px; font-size: 16px; font-weight: 700;
+  box-shadow: 0 8px 30px rgba(168,85,247,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: transform 0.2s;
+}
+.btn-start:active { transform: scale(0.96); }
+.btn-support-welcome {
+  margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.35);
+  color: #67e8f9; padding: 11px 26px; border-radius: 100px; font-size: 14px; font-weight: 600; text-decoration: none;
+}/* ========== CHAT SCREEN ========== */
+#chat { min-height: 100vh; display: flex; flex-direction: column; }
+.chat-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; background: rgba(10, 6, 20, 0.75); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.avatar-mini { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #e0d0ff, #a855f7 50%, #4c1d95); box-shadow: 0 0 15px var(--glow); flex-shrink: 0; }
+.header-info { flex: 1; }
+.header-info h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.header-info p { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+.header-info p::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; animation: pulseDot 2s infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.header-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(168,85,247,0.15); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s; text-decoration: none; }
+.header-btn:active { transform: scale(0.9); background: rgba(168,85,247,0.3); }
+
+#messages { flex: 1; padding: 20px 16px 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 82%; padding: 12px 16px; border-radius: 20px; font-size: 15px; line-height: 1.8; word-wrap: break-word; animation: msgIn 0.3s ease; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.msg.ai { align-self: flex-start; background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(124,58,237,0.14)); border: 1px solid var(--border); border-bottom-right-radius: 6px; color: var(--text); }
+.msg.user { align-self: flex-end; background: linear-gradient(135deg, #a855f7, #7c3aed); border-bottom-left-radius: 6px; color: #fff; box-shadow: 0 4px 20px rgba(168,85,247,0.35); }
+.speak-btn { display: inline-block; margin-left: 6px; font-size: 13px; opacity: 0.75; cursor: pointer; vertical-align: middle; }
+.speak-btn:active { opacity: 1; transform: scale(1.2); }
+
+.typing { display: flex; gap: 4px; padding: 4px 0; }
+.typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-2); animation: typing 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+.input-area { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 14px 16px; background: linear-gradient(to top, rgba(8,4,15,0.98) 60%, rgba(8,4,15,0)); display: flex; align-items: center; gap: 8px; z-index: 20; }
+.input-box { flex: 1; background: rgba(30, 18, 55, 0.85); border: 1px solid var(--border); border-radius: 100px; padding: 12px 18px; color: var(--text); font-size: 15px; outline: none; backdrop-filter: blur(20px); transition: all 0.2s; }
+.input-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+.input-box::placeholder { color: var(--text-3); }
+.circle-btn { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: transform 0.15s; flex-shrink: 0; }
+.circle-btn:active { transform: scale(0.88); }
+.circle-btn.mic { background: rgba(168,85,247,0.15); border: 1px solid var(--border); color: var(--primary-2); }
+.circle-btn.mic.recording { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444; color: #fff; animation: recPulse 1s infinite; }
+@keyframes recPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); } 50% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
+.circle-btn.send { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; box-shadow: 0 4px 16px rgba(168,85,247,0.5); }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <div class="orb-wrap">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb"></div>
+  </div>
+  <h1>Mmd Ai</h1>
+  <p class="subtitle">دستیار هوشمند فارسی‌زبان شما 🪄<br>چطور می‌تونم کمکت کنم؟</p>
+  <button class="btn-start" onclick="startChat()">شروع گفتگو</button>
+  <a href="https://t.me/Mohamad55954" target="_blank" class="btn-support-welcome">💬 پشتیبانی در تلگرام</a>
+</div>
+
+<div id="chat" class="hidden">
+  <header class="chat-header">
+    <div class="avatar-mini"></div>
+    <div class="header-info">
+      <h2>Mmd Ai</h2>
+      <p>آنلاین</p>
+    </div>
+    <a href="https://t.me/Mohamad55954" target="_blank" class="header-btn" title="پشتیبانی">💬</a>
+    <button class="header-btn" onclick="clearChat()" title="گفتگوی جدید">🔄</button>
+  </header>
+  <div id="messages"></div>
+  <div class="input-area">
+    <button class="circle-btn mic" id="micBtn" onclick="toggleMic()">🎤</button>
+    <input type="text" class="input-box" id="inputBox" placeholder="پیامت رو بنویس..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="circle-btn send" onclick="sendMessage()">➤</button>
+  </div>
+</div><script>
+const AI_URL = 'https://text.pollinations.ai/openai';
+const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان به نام Mmd Ai هستی که توسط محمد ساخته شده‌ای. همیشه به زبان فارسی، کوتاه، صمیمی و مفید جواب بده.';
+
+let history = [];
+let isProcessing = false;
+
+function startChat() {
+  document.getElementById('welcome').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+  if (history.length === 0) {
+    addMessage('ai', 'سلام محمد! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄');
+  }
+}
+
+function clearChat() {
+  if (!confirm('گفتگوی جدید شروع بشه؟')) return;
+  history = [];
+  document.getElementById('messages').innerHTML = '';
+  addMessage('ai', 'سلام دوباره! 👋 گفتگوی جدید شروع شد.');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addMessage(role, text) {
+  const box = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if (role === 'ai') {
+    div.innerHTML = `<span class="speak-btn" onclick="speak(this.parentElement.dataset.text)">🔊</span>${escapeHtml(text)}`;
+    div.dataset.text = text;
+  } else {
+    div.textContent = text;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const box = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typingIndicator';
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('inputBox');
+  const text = input.value.trim();
+  if (!text || isProcessing) return;
+  isProcessing = true;
+  input.value = '';
+  addMessage('user', text);
+  addTyping();
+
+  try {
+    history.push({ role: 'user', content: text });
+    const res = await fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai',
+        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history.slice(-10)]
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content?.trim() || 'متاسفانه نتونستم جواب بدم، دوباره امتحان کن.';
+    removeTyping();
+    history.push({ role: 'assistant', content: reply });
+    addMessage('ai', reply);
+    speak(reply);
+  } catch (err) {
+    removeTyping();
+    addMessage('ai', '⚠️ خطا در ارتباط با سرور: ' + err.message);
+  } finally {
+    isProcessing = false;
+  }
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'fa-IR';
+  u.rate = 1.0;
+  const voices = speechSynthesis.getVoices();
+  const faVoice = voices.find(v => v.lang && v.lang.startsWith('fa'));
+  if (faVoice) u.voice = faVoice;
+  speechSynthesis.speak(u);
+}
+
+let recognition = null;
+let isRecording = false;
+
+function initRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = 'fa-IR';
+  r.continuous = false;
+  r.interimResults = false;
+  r.onresult = (e) => {
+    document.getElementById('inputBox').value = e.results[0][0].transcript;
+    stopMic();
+    sendMessage();
+  };
+  r.onerror = () => stopMic();
+  r.onend = () => { if (isRecording) stopMic(); };
+  return r;
+}
+
+function toggleMic() {
+  if (!recognition) recognition = initRecognition();
+  if (!recognition) { alert('مرورگر شما از میکروفون پشتیبانی نمی‌کند. لطفاً از Google Chrome استفاده کنید.'); return; }
+  if (isRecording) { recognition.stop(); stopMic(); }
+  else {
+    try { recognition.start(); isRecording = true; document.getElementById('micBtn').classList.add('recording'); } catch(e) { console.error(e); }
+  }
+}
+
+function stopMic() {
+  isRecording = false;
+  document.getElementById('micBtn').classList.remove('recording');
+}
+</script>
+</body>
+</html>

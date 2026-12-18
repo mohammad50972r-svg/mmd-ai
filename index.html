@@ -120,7 +120,7 @@ input { font-family: inherit; }
 }
 .header-btn:active { transform: scale(0.9); background: rgba(168,85,247,0.3); }
 
-#messages { flex: 1; padding: 20px 16px 100px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+#messages { flex: 1; padding: 20px 16px 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .msg {
   max-width: 82%; padding: 12px 16px; border-radius: 20px;
   font-size: 15px; line-height: 1.8; word-wrap: break-word;
@@ -176,7 +176,7 @@ input { font-family: inherit; }
 .fab-support {
   position: fixed;
   right: 16px;
-  bottom: 110px;
+  bottom: 95px;
   width: 58px;
   height: 58px;
   border-radius: 50%;
@@ -187,8 +187,9 @@ input { font-family: inherit; }
   justify-content: center;
   font-size: 28px;
   box-shadow: 0 8px 30px rgba(34,211,238,0.55), 0 0 20px rgba(34,211,238,0.35);
-  z-index: 60;
+  z-index: 9999;
   text-decoration: none;
+  pointer-events: auto;
   animation: fabPulse 2s infinite;
 }
 .fab-support:active { transform: scale(0.9); }
@@ -236,6 +237,7 @@ input { font-family: inherit; }
       <h2>Mmd Ai</h2>
       <p id="headerUserLine">آنلاین</p>
     </div>
+    <a href="javascript:void(0)" onclick="openTelegram(event)" class="header-btn" title="پشتیبانی">💬</a>
     <button class="header-btn" onclick="clearChat()" title="گفتگوی جدید">🔄</button>
     <button class="header-btn" onclick="editProfile()" title="تغییر نام">👤</button>
   </header>
@@ -247,17 +249,33 @@ input { font-family: inherit; }
   </div>
 </div>
 
-<!-- ===== FAB SUPPORT (سمت راست صفحه، همیشه دیده می‌شود) ===== -->
-<a href="https://t.me/Mohamad55954" target="_blank" class="fab-support" title="پشتیبانی در تلگرام">💬</a>
+<!-- ===== FAB SUPPORT (سمت راست صفحه) ===== -->
+<a href="javascript:void(0)" onclick="openTelegram(event)" class="fab-support" title="پشتیبانی در تلگرام">💬</a>
 
-<script src="https://js.puter.com/v2/"></script>
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان به نام Mmd Ai هستی که توسط محمد ساخته شده‌ای. همیشه به زبان فارسی، کوتاه، صمیمی و مفید جواب بده.';
+const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان به نام Mmd Ai هستی که توسط محمد ساخته شده‌ای. همیشه فقط به زبان فارسی، کوتاه، صمیمی و مفید جواب بده.';
 
 let history = [];
 let isProcessing = false;
 let currentProfile = null;
+
+/* ========== SUPPORT TELEGRAM ========== */
+function openTelegram(e) {
+  if (e) e.preventDefault();
+  const webUrl = 'https://t.me/Mohamad55954';
+  const tgUrl = 'tg://resolve?domain=Mohamad55954';
+  let opened = false;
+  const onVis = () => { if (document.hidden) opened = true; };
+  document.addEventListener('visibilitychange', onVis);
+  try { window.location.href = tgUrl; } catch(err) {}
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', onVis);
+    if (!opened && !document.hidden) {
+      try { window.open(webUrl, '_blank'); } catch(err) { window.location.href = webUrl; }
+    }
+  }, 1200);
+}
 
 /* ========== STORAGE ========== */
 function saveProfile(profile) {
@@ -408,19 +426,37 @@ function removeTyping() {
   if (el) el.remove();
 }
 
-/* ========== AI ========== */
-async function askAI() {
-  const context = history.slice(-8).map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content).join('\n');
-  const fullPrompt = SYSTEM_PROMPT + '\n\n' + context + '\nدستیار:';
+/* ========== AI (رایگان، بدون کلید، بدون پاپ‌آپ) ========== */
+async function fetchWithTimeout(url, options = {}, timeout = 15000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(id);
+    return res;
+  } catch (e) {
+    clearTimeout(id);
+    throw e;
+  }
+}
 
-  const models = ['llama', 'mistral'];
-  for (const model of models) {
+async function askAI() {
+  const context = history.slice(-6).map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content).join('\n');
+  const fullPrompt = SYSTEM_PROMPT + '\n\n' + context + '\nدستیار:';
+  const messages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    ...history.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }))
+  ];
+
+  // ۱) Pollinations GET با مدل‌های رایگان جدید
+  const pollinationsModels = ['openai-fast', 'mistral', 'openai'];
+  for (const model of pollinationsModels) {
     try {
-      const url = 'https://text.pollinations.ai/' + encodeURIComponent(fullPrompt) + '?model=' + model;
-      const res = await fetch(url);
+      const url = 'https://text.pollinations.ai/' + encodeURIComponent(fullPrompt) + '?model=' + model + '&referrer=mmdai';
+      const res = await fetchWithTimeout(url, {}, 15000);
       if (res.ok) {
-        let text = await res.text();
-        if (text && !text.includes('<html') && !text.includes('<!DOCTYPE')) {
+        let text = (await res.text()).trim();
+        if (text && !text.startsWith('{') && !text.includes('<!DOCTYPE') && !text.includes('<html')) {
           text = text.replace(/^دستیار:\s*/i, '').trim();
           if (text) return text;
         }
@@ -428,15 +464,58 @@ async function askAI() {
     } catch(e) {}
   }
 
-  if (window.puter && puter.ai) {
+  // ۲) Pollinations POST /openai با مدل openai-fast
+  try {
+    const res = await fetchWithTimeout('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai-fast',
+        messages: messages,
+        referrer: 'mmdai'
+      })
+    }, 15000);
+    if (res.ok) {
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (reply) return reply;
+    }
+  } catch(e) {}
+
+  // ۳) پشتیبان: Hack Club AI (رایگان و بدون کلید)
+  try {
+    const res = await fetchWithTimeout('https://ai.hackclub.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: messages })
+    }, 15000);
+    if (res.ok) {
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (reply) return reply;
+    }
+  } catch(e) {}
+
+  // ۴) پشتیبان: API Airforce (رایگان)
+  for (const endpoint of ['https://api.airforce/v1/chat/completions', 'https://api.airforce/chat/completions']) {
     try {
-      const response = await puter.ai.chat(fullPrompt, { model: 'meta-llama/llama-4-maverick' });
-      const content = response?.message?.content || response?.text || '';
-      if (content) return content.trim();
+      const res = await fetchWithTimeout(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          messages: messages
+        })
+      }, 15000);
+      if (res.ok) {
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (reply) return reply;
+      }
     } catch(e) {}
   }
 
-  throw new Error('سرویس هوش مصنوعی در دسترس نیست. لطفاً چند لحظه بعد دوباره تلاش کنید.');
+  return 'الان یکم سرم شلوغه یا اینترنتم کند شده 😅 لطفاً یک لحظه بعد دوباره پیام بده.';
 }
 
 async function sendMessage() {
@@ -457,7 +536,7 @@ async function sendMessage() {
     speak(reply);
   } catch (err) {
     removeTyping();
-    addMessage('ai', '⚠️ خطا: ' + err.message);
+    addMessage('ai', 'الان یکم سرم شلوغه یا اینترنتم کند شده 😅 لطفاً یک لحظه بعد دوباره پیام بده.');
   } finally {
     isProcessing = false;
   }

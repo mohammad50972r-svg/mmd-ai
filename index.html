@@ -431,35 +431,19 @@ async function askAI(userText) {
   const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
   const prompt = SYSTEM_PROMPT + (context ? '\n\n' + context : '') + '\nکاربر: ' + userText + '\nدستیار:';
 
-  // ۱) Api.Airforce (Gemini 2.0 Flash) - رایگان و بدون کلید
-  for (const model of ['gemini-2.0-flash', 'gpt-4o-mini']) {
-    try {
-      const res = await fetchWithTimeout('https://api.airforce/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: model,
-          messages: [{ role: 'user', content: prompt }]
-        })
-      }, 20000);
-      if (res.ok) {
-        const data = await res.json();
-        const reply = data?.choices?.[0]?.message?.content?.trim();
-        if (reply) return reply;
-      }
-    } catch(e) {}
-  }
-
-  // ۲) پشتیبان: Pollinations (با مدل openai)
   try {
-    const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai&referrer=mmdai';
-    const res = await fetchWithTimeout(url, {}, 20000);
+    const res = await fetchWithTimeout('https://api.llm7.io/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'default',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    }, 20000);
     if (res.ok) {
-      let text = (await res.text()).trim();
-      if (text && !text.startsWith('{') && !text.includes('<!DOCTYPE') && !text.includes('<html')) {
-        text = text.replace(/^دستیار:\s*/i, '').trim();
-        if (text) return text;
-      }
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (reply) return reply;
     }
   } catch(e) {}
 

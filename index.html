@@ -448,7 +448,7 @@ async function askAI() {
     ...history.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }))
   ];
 
-  // ۱) Pollinations GET با مدل‌های رایگان جدید
+  // ۱) Pollinations GET
   const pollinationsModels = ['openai-fast', 'mistral', 'openai'];
   for (const model of pollinationsModels) {
     try {
@@ -464,7 +464,7 @@ async function askAI() {
     } catch(e) {}
   }
 
-  // ۲) Pollinations POST /openai با مدل openai-fast
+  // ۲) Pollinations POST /openai
   try {
     const res = await fetchWithTimeout('https://text.pollinations.ai/openai', {
       method: 'POST',
@@ -482,9 +482,9 @@ async function askAI() {
     }
   } catch(e) {}
 
-  // ۳) پشتیبان: Hack Club AI (رایگان و بدون کلید)
+  // ۳) پشتیبان: Hack Club AI
   try {
-    const res = await fetchWithTimeout('https://ai.hackclub.com/chat/completions', {
+    const res = await fetchWithTimeout('https://ai.hackclub.com/proxy/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: messages })
@@ -496,7 +496,7 @@ async function askAI() {
     }
   } catch(e) {}
 
-  // ۴) پشتیبان: API Airforce (رایگان)
+  // ۴) پشتیبان: Api.Airforce
   for (const endpoint of ['https://api.airforce/v1/chat/completions', 'https://api.airforce/chat/completions']) {
     try {
       const res = await fetchWithTimeout(endpoint, {

@@ -436,7 +436,7 @@ async function askAI(userText) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'default',
+        model: 'turbo',
         messages: [{ role: 'user', content: prompt }]
       })
     }, 20000);

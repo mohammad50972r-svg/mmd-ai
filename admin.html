@@ -6,7 +6,7 @@
 <title>پنل مدیریت Mmd Ai</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#08040f;--card:#16162e;--border:rgba(168,85,247,.3);--primary:#a855f7;--text:#f5f3ff;--text2:#a89cc4;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;}
+:root{--bg:#08040f;--card:#16162e;--border:rgba(168,85,247,.3);--primary:#a855f7;--text:#f5f3ff;--text2:#a89cc4;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{font-family:'Vazirmatn',sans-serif;background:radial-gradient(ellipse at top,rgba(168,85,247,.25),transparent 60%),var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
@@ -34,7 +34,6 @@ input,textarea{font-family:inherit;}
 .btn.green{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#4ade80;}
 .btn.primary{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(168,85,247,.4);width:100%;padding:14px;font-size:15px;}
 textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:12px;color:var(--text);font-size:14px;min-height:110px;outline:none;line-height:1.8;}
-textarea:focus{border-color:var(--primary);}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
 .login-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:28px 20px;text-align:center;}
 .login-box h2{margin-bottom:8px;font-size:20px;}
@@ -48,7 +47,7 @@ textarea:focus{border-color:var(--primary);}
 .chat-msg.user{align-self:flex-end;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;}
 .chat-msg.ai{align-self:flex-start;background:rgba(168,85,247,.15);border:1px solid var(--border);color:var(--text);}
 .chat-time{font-size:10px;color:var(--text2);margin-top:4px;opacity:.7;}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;padding:12px 22px;border-radius:100px;font-size:13px;font-weight:700;z-index:200;box-shadow:0 8px 25px rgba(168,85,247,.5);}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;padding:12px 22px;border-radius:100px;font-size:13px;font-weight:700;z-index:200;box-shadow:0 8px 25px rgba(168,85,247,.5);max-width:90vw;text-align:center;}
 .empty{text-align:center;color:var(--text2);padding:40px 20px;font-size:14px;}
 </style>
 </head>
@@ -76,7 +75,6 @@ textarea:focus{border-color:var(--primary);}
   </div>
 
   <div class="container">
-    <!-- USERS TAB -->
     <div id="usersTab">
       <div style="display:flex;gap:8px;margin-bottom:12px;">
         <input id="searchUser" placeholder="🔍 جستجوی کاربر..." oninput="renderUsers()" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;outline:none;font-size:14px;">
@@ -85,20 +83,17 @@ textarea:focus{border-color:var(--primary);}
       <div id="usersList"><div class="empty">در حال بارگذاری...</div></div>
     </div>
 
-    <!-- ANNOUNCEMENT TAB -->
     <div id="annTab" class="hidden">
       <div class="card">
         <h3 style="font-size:16px;margin-bottom:10px;">📢 ارسال پیام سرتاسری</h3>
-        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.7;">
-          این پیام به صورت یک پنجره شیک برای همه کاربران (تا ۱۵ ثانیه بعد از باز بودن برنامه) نمایش داده می‌شود.
-        </p>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.7;">این پیام به صورت یک پنجره شیک برای همه کاربران نمایش داده می‌شود.</p>
         <textarea id="annInput" placeholder="متن اطلاعیه یا پیام سرتاسری..."></textarea>
         <div style="display:flex;gap:8px;margin-top:12px;">
           <button class="btn primary" onclick="sendAnnouncement()">🚀 ارسال پیام</button>
-          <button class="btn red" style="flex:none;padding:14px 18px;" onclick="clearAnnouncement()">🗑 حذف پیام فعلی</button>
+          <button class="btn red" style="flex:none;padding:14px 18px;" onclick="clearAnnouncement()">🗑 حذف</button>
         </div>
       </div>
-      <div class="card" id="currentAnnBox">
+      <div class="card">
         <h3 style="font-size:14px;margin-bottom:8px;color:var(--text2);">پیام فعال فعلی:</h3>
         <p id="currentAnnText" style="font-size:14px;line-height:1.8;color:#f59e0b;">هیچ پیامی فعال نیست.</p>
       </div>
@@ -116,27 +111,46 @@ textarea:focus{border-color:var(--primary);}
   </div>
 </div>
 
-<div id="toast" class="toast hidden"></div><script>
+<div id="toast" class="toast hidden"></div>
+
+<script>
 const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action';
 let adminKey = localStorage.getItem('mmd_admin_key') || '';
 let allUsers = [];
 
 function toast(msg) {
   const t = document.getElementById('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.remove('hidden');
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.classList.add('hidden'), 2500);
+  window._tt = setTimeout(() => t.classList.add('hidden'), 3000);
+}
+
+async function fetchTimeout(url, options, ms = 15000) {
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    clearTimeout(tm);
+    return res;
+  } catch (e) {
+    clearTimeout(tm);
+    throw new Error(e.name === 'AbortError' ? 'تایم‌اوت شد' : ('خطای شبکه: ' + e.message));
+  }
 }
 
 async function api(action, extra = {}) {
-  const res = await fetch(PROXY_URL, {
+  const res = await fetchTimeout(PROXY_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, adminKey, ...extra })
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'خطا در ارتباط');
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch {}
+  if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+  if (!data) throw new Error('پاسخ نامعتبر');
   return data;
 }
 
@@ -153,7 +167,6 @@ function doLogin() {
 
 function logout() {
   localStorage.removeItem('mmd_admin_key');
-  adminKey = '';
   location.reload();
 }
 
@@ -167,6 +180,7 @@ function switchTab(tab) {
 }
 
 async function loadUsers() {
+  document.getElementById('usersList').innerHTML = '<div class="empty">در حال بارگذاری...</div>';
   try {
     const data = await api('admin_get_users');
     allUsers = data.users || [];
@@ -176,25 +190,29 @@ async function loadUsers() {
   }
 }
 
+function esc(s) {
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function renderUsers() {
   const q = (document.getElementById('searchUser').value || '').trim().toLowerCase();
   const list = allUsers.filter(u => !q || (u.username || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q));
   const box = document.getElementById('usersList');
   if (!list.length) { box.innerHTML = '<div class="empty">هیچ کاربری یافت نشد</div>'; return; }
   box.innerHTML = list.map(u => {
-    const initial = (u.name || u.username || '?').trim().charAt(0).toUpperCase();
+    const initial = esc((u.name || u.username || '?').trim().charAt(0).toUpperCase());
     const last = u.last_seen ? new Date(u.last_seen).toLocaleString('fa-IR') : 'نامشخص';
     const banBtn = u.is_banned
-      ? `<button class="btn green" onclick="toggleBan('${u.username}', false)">✅ رفع مسدودی</button>`
-      : `<button class="btn red" onclick="toggleBan('${u.username}', true)">⛔ مسدود کردن</button>`;
+      ? `<button class="btn green" onclick="toggleBan('${esc(u.username)}', false)">✅ رفع مسدودی</button>`
+      : `<button class="btn red" onclick="toggleBan('${esc(u.username)}', true)">⛔ مسدود کردن</button>`;
     return `<div class="card user-card">
       <div class="avatar">${initial}</div>
       <div class="uinfo">
-        <h3>${u.name || 'بی‌نام'} <span class="badge ${u.is_banned ? 'ban' : 'ok'}">${u.is_banned ? 'مسدود' : 'فعال'}</span></h3>
-        <p>@${u.username} • آخرین بازدید: ${last}</p>
+        <h3>${esc(u.name || 'بی‌نام')} <span class="badge ${u.is_banned ? 'ban' : 'ok'}">${u.is_banned ? 'مسدود' : 'فعال'}</span></h3>
+        <p>@${esc(u.username)} • آخرین بازدید: ${last}</p>
       </div>
       <div class="actions">
-        <button class="btn purple" onclick="viewMessages('${u.username}', '${(u.name || '').replace(/'/g,'')}')">💬 مشاهده پیام‌ها</button>
+        <button class="btn purple" onclick="viewMessages('${esc(u.username)}', '${esc((u.name || '').replace(/'/g,''))}')">💬 پیام‌ها</button>
         ${banBtn}
       </div>
     </div>`;
@@ -204,7 +222,7 @@ function renderUsers() {
 async function toggleBan(username, banned) {
   try {
     await api('admin_ban_user', { username, banned });
-    toast(banned ? 'کاربر مسدود شد ⛔' : 'مسدودی کاربر رفع شد ✅');
+    toast(banned ? 'کاربر مسدود شد ⛔' : 'رفع مسدودی شد ✅');
     loadUsers();
   } catch (e) { toast(e.message); }
 }
@@ -217,13 +235,13 @@ async function viewMessages(username, name) {
     const data = await api('admin_get_messages', { username });
     const msgs = data.messages || [];
     if (!msgs.length) {
-      document.getElementById('modalBody').innerHTML = '<div class="empty">این کاربر هنوز پیامی نفرستاده.</div>';
+      document.getElementById('modalBody').innerHTML = '<div class="empty">پیامی نفرستاده.</div>';
       return;
     }
     document.getElementById('modalBody').innerHTML = msgs.map(m => {
       const time = m.created_at ? new Date(m.created_at).toLocaleString('fa-IR') : '';
       return `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">
-        ${(m.content || '').replace(/</g,'&lt;')}
+        ${esc(m.content || '')}
         <div class="chat-time">${m.role === 'user' ? '👤 کاربر' : '🤖 Mmd Ai'} • ${time}</div>
       </div>`;
     }).join('');
@@ -238,10 +256,7 @@ function closeModal() {
 
 async function loadCurrentAnnouncement() {
   try {
-    const data = await api('admin_set_announcement', { message: undefined }); // No
-  } catch(e){}
-  try {
-    const res = await fetch(PROXY_URL, {
+    const res = await fetchTimeout(PROXY_URL, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'get_announcement' })
     });
@@ -249,15 +264,17 @@ async function loadCurrentAnnouncement() {
     const txt = data.announcement || '';
     document.getElementById('currentAnnText').textContent = txt || 'هیچ پیامی فعال نیست.';
     document.getElementById('annInput').value = txt;
-  } catch(e) {}
+  } catch (e) {
+    document.getElementById('currentAnnText').textContent = '⚠️ ' + e.message;
+  }
 }
 
 async function sendAnnouncement() {
   const msg = document.getElementById('annInput').value.trim();
-  if (!msg) return toast('لطفاً متن پیام را بنویسید');
+  if (!msg) return toast('متن پیام را بنویس');
   try {
     await api('admin_set_announcement', { message: msg });
-    toast('📢 پیام سرتاسری ارسال شد!');
+    toast('📢 ارسال شد!');
     loadCurrentAnnouncement();
   } catch (e) { toast(e.message); }
 }
@@ -265,7 +282,7 @@ async function sendAnnouncement() {
 async function clearAnnouncement() {
   try {
     await api('admin_set_announcement', { message: '' });
-    toast('پیام فعلی حذف شد 🗑');
+    toast('حذف شد 🗑');
     loadCurrentAnnouncement();
   } catch (e) { toast(e.message); }
 }

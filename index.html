@@ -550,5 +550,90 @@ window.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }, 240000);
 </script>
+  <script>
+(function(){
+  const ANN_KEY = 'mmd_last_announcement';
+  let lastShown = localStorage.getItem(ANN_KEY) || '';
+
+  function ensureModal() {
+    if (document.getElementById('globalAnnModal')) return;
+    const m = document.createElement('div');
+    m.id = 'globalAnnModal';
+    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:10000;align-items:center;justify-content:center;padding:20px;direction:rtl;';
+    m.innerHTML = `<div style="background:#16162e;border:1px solid rgba(245,158,11,.5);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.3);font-family:Vazirmatn,sans-serif;">
+      <div style="font-size:42px;margin-bottom:10px;">📢</div>
+      <h3 style="color:#f59e0b;margin:0 0 12px;font-size:20px;">اطلاعیه مدیریت Mmd Ai</h3>
+      <p id="globalAnnText" style="color:#fff;line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-wrap;"></p>
+      <button onclick="document.getElementById('globalAnnModal').style.display='none'" style="width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border:none;padding:13px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">متوجه شدم ✅</button>
+    </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+  }
+
+  function showAnn(msg) {
+    if (!msg || !msg.trim()) return;
+    const clean = msg.trim();
+    if (clean === lastShown) return;
+    lastShown = clean;
+    localStorage.setItem(ANN_KEY, clean);
+    ensureModal();
+    document.getElementById('globalAnnText').textContent = clean;
+    document.getElementById('globalAnnModal').style.display = 'flex';
+  }
+
+  async function checkAnn() {
+    try {
+      const r = await fetch(PROXY_URL, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ action: 'get_announcement' })
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.announcement) showAnn(d.announcement);
+    } catch(e){}
+  }
+
+  // جایگزینی askAI برای ارسال نام کاربری، نمایش پیام سرتاسری و بررسی مسدود بودن
+  askAI = async function(userText) {
+    const prev = history.slice(-5, -1);
+    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
+    const payload = JSON.stringify({
+      text: userText, context,
+      name: currentProfile ? currentProfile.name : 'دوست من',
+      username: currentProfile ? currentProfile.username : 'ناشناس'
+    });
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(PROXY_URL, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: payload
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data.banned) {
+          const box = document.querySelector('.input-area');
+          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
+          const inp = document.getElementById('inputBox');
+          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
+          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
+        }
+        if (data.announcement) showAnn(data.announcement);
+        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
+        if (data.error) throw new Error(data.error);
+      } catch (e) {
+        if (attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }
+        throw e;
+      }
+    }
+    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(checkAnn, 1200);
+    setInterval(checkAnn, 15000);
+  });
+})();
+</script>
 </body>
 </html>

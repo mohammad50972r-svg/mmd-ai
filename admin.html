@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>پنل مدیریت Mmd Ai</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08040f;--card:#16162e;--border:rgba(168,85,247,.3);--primary:#a855f7;--text:#f5f3ff;--text2:#a89cc4;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Vazirmatn',sans-serif;background:radial-gradient(ellipse at top,rgba(168,85,247,.25),transparent 60%),var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea{font-family:inherit;}
+.hidden{display:none!important;}
+.header{padding:16px;background:rgba(10,6,20,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.header h1{font-size:18px;background:linear-gradient(135deg,#fff,#d8b4fe,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.tabs{display:flex;gap:8px;padding:12px;max-width:600px;margin:0 auto;}
+.tab{flex:1;padding:12px;border-radius:14px;background:rgba(168,85,247,.1);border:1px solid var(--border);font-weight:700;font-size:14px;color:var(--text2);text-align:center;}
+.tab.active{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border-color:transparent;box-shadow:0 4px 20px rgba(168,85,247,.4);}
+.container{max-width:600px;margin:0 auto;padding:0 12px 100px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;}
+.user-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#4c1d95);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0;}
+.uinfo{flex:1;min-width:140px;}
+.uinfo h3{font-size:15px;margin-bottom:2px;}
+.uinfo p{font-size:12px;color:var(--text2);}
+.badge{font-size:11px;padding:3px 9px;border-radius:100px;font-weight:700;}
+.badge.ok{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.4);}
+.badge.ban{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.4);}
+.actions{display:flex;gap:8px;width:100%;margin-top:8px;}
+.btn{flex:1;padding:9px;border-radius:11px;font-size:13px;font-weight:700;text-align:center;border:1px solid transparent;}
+.btn.purple{background:rgba(168,85,247,.15);border-color:var(--border);color:#d8b4fe;}
+.btn.red{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#f87171;}
+.btn.green{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#4ade80;}
+.btn.primary{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(168,85,247,.4);width:100%;padding:14px;font-size:15px;}
+textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:12px;color:var(--text);font-size:14px;min-height:110px;outline:none;line-height:1.8;}
+textarea:focus{border-color:var(--primary);}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:28px 20px;text-align:center;}
+.login-box h2{margin-bottom:8px;font-size:20px;}
+.login-box p{color:var(--text2);font-size:13px;margin-bottom:18px;}
+.login-box input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;text-align:center;letter-spacing:2px;margin-bottom:14px;outline:none;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:#121024;border:1px solid var(--border);border-radius:22px;width:100%;max-width:500px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-head{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-body{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.7;max-width:85%;word-wrap:break-word;}
+.chat-msg.user{align-self:flex-end;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;}
+.chat-msg.ai{align-self:flex-start;background:rgba(168,85,247,.15);border:1px solid var(--border);color:var(--text);}
+.chat-time{font-size:10px;color:var(--text2);margin-top:4px;opacity:.7;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;padding:12px 22px;border-radius:100px;font-size:13px;font-weight:700;z-index:200;box-shadow:0 8px 25px rgba(168,85,247,.5);}
+.empty{text-align:center;color:var(--text2);padding:40px 20px;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login">
+  <div class="login-box">
+    <div style="font-size:46px;margin-bottom:10px;">🛡️</div>
+    <h2>پنل مدیریت Mmd Ai</h2>
+    <p>رمز مدیریت را وارد کنید</p>
+    <input id="adminKeyInput" type="password" placeholder="رمز مدیریت">
+    <button class="btn primary" onclick="doLogin()">ورود به پنل</button>
+  </div>
+</div>
+
+<div id="panel" class="hidden">
+  <div class="header">
+    <h1>🛡️ پنل مدیریت Mmd Ai</h1>
+    <button class="btn purple" style="padding:8px 12px;width:auto;flex:none;" onclick="logout()">خروج</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabUsersBtn" class="tab active" onclick="switchTab('users')">👥 کاربران</button>
+    <button id="tabAnnBtn" class="tab" onclick="switchTab('ann')">📢 پیام سرتاسری</button>
+  </div>
+
+  <div class="container">
+    <!-- USERS TAB -->
+    <div id="usersTab">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="searchUser" placeholder="🔍 جستجوی کاربر..." oninput="renderUsers()" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;outline:none;font-size:14px;">
+        <button class="btn purple" style="width:auto;flex:none;padding:0 14px;" onclick="loadUsers()">🔄</button>
+      </div>
+      <div id="usersList"><div class="empty">در حال بارگذاری...</div></div>
+    </div>
+
+    <!-- ANNOUNCEMENT TAB -->
+    <div id="annTab" class="hidden">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:10px;">📢 ارسال پیام سرتاسری</h3>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.7;">
+          این پیام به صورت یک پنجره شیک برای همه کاربران (تا ۱۵ ثانیه بعد از باز بودن برنامه) نمایش داده می‌شود.
+        </p>
+        <textarea id="annInput" placeholder="متن اطلاعیه یا پیام سرتاسری..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn primary" onclick="sendAnnouncement()">🚀 ارسال پیام</button>
+          <button class="btn red" style="flex:none;padding:14px 18px;" onclick="clearAnnouncement()">🗑 حذف پیام فعلی</button>
+        </div>
+      </div>
+      <div class="card" id="currentAnnBox">
+        <h3 style="font-size:14px;margin-bottom:8px;color:var(--text2);">پیام فعال فعلی:</h3>
+        <p id="currentAnnText" style="font-size:14px;line-height:1.8;color:#f59e0b;">هیچ پیامی فعال نیست.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="msgModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="font-size:16px;">پیام‌های کاربر</h3>
+      <button onclick="closeModal()" style="font-size:20px;color:#aaa;padding:4px 10px;">✖</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div><script>
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action';
+let adminKey = localStorage.getItem('mmd_admin_key') || '';
+let allUsers = [];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+async function api(action, extra = {}) {
+  const res = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, adminKey, ...extra })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'خطا در ارتباط');
+  return data;
+}
+
+function doLogin() {
+  const val = document.getElementById('adminKeyInput').value.trim();
+  if (!val) return toast('رمز را وارد کنید');
+  adminKey = val;
+  localStorage.setItem('mmd_admin_key', val);
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  loadUsers();
+  loadCurrentAnnouncement();
+}
+
+function logout() {
+  localStorage.removeItem('mmd_admin_key');
+  adminKey = '';
+  location.reload();
+}
+
+function switchTab(tab) {
+  const isUsers = tab === 'users';
+  document.getElementById('usersTab').classList.toggle('hidden', !isUsers);
+  document.getElementById('annTab').classList.toggle('hidden', isUsers);
+  document.getElementById('tabUsersBtn').classList.toggle('active', isUsers);
+  document.getElementById('tabAnnBtn').classList.toggle('active', !isUsers);
+  if (!isUsers) loadCurrentAnnouncement();
+}
+
+async function loadUsers() {
+  try {
+    const data = await api('admin_get_users');
+    allUsers = data.users || [];
+    renderUsers();
+  } catch (e) {
+    document.getElementById('usersList').innerHTML = `<div class="empty">⚠️ ${e.message}</div>`;
+  }
+}
+
+function renderUsers() {
+  const q = (document.getElementById('searchUser').value || '').trim().toLowerCase();
+  const list = allUsers.filter(u => !q || (u.username || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q));
+  const box = document.getElementById('usersList');
+  if (!list.length) { box.innerHTML = '<div class="empty">هیچ کاربری یافت نشد</div>'; return; }
+  box.innerHTML = list.map(u => {
+    const initial = (u.name || u.username || '?').trim().charAt(0).toUpperCase();
+    const last = u.last_seen ? new Date(u.last_seen).toLocaleString('fa-IR') : 'نامشخص';
+    const banBtn = u.is_banned
+      ? `<button class="btn green" onclick="toggleBan('${u.username}', false)">✅ رفع مسدودی</button>`
+      : `<button class="btn red" onclick="toggleBan('${u.username}', true)">⛔ مسدود کردن</button>`;
+    return `<div class="card user-card">
+      <div class="avatar">${initial}</div>
+      <div class="uinfo">
+        <h3>${u.name || 'بی‌نام'} <span class="badge ${u.is_banned ? 'ban' : 'ok'}">${u.is_banned ? 'مسدود' : 'فعال'}</span></h3>
+        <p>@${u.username} • آخرین بازدید: ${last}</p>
+      </div>
+      <div class="actions">
+        <button class="btn purple" onclick="viewMessages('${u.username}', '${(u.name || '').replace(/'/g,'')}')">💬 مشاهده پیام‌ها</button>
+        ${banBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleBan(username, banned) {
+  try {
+    await api('admin_ban_user', { username, banned });
+    toast(banned ? 'کاربر مسدود شد ⛔' : 'مسدودی کاربر رفع شد ✅');
+    loadUsers();
+  } catch (e) { toast(e.message); }
+}
+
+async function viewMessages(username, name) {
+  document.getElementById('modalTitle').textContent = `پیام‌های ${name || username}`;
+  document.getElementById('modalBody').innerHTML = '<div class="empty">در حال بارگذاری...</div>';
+  document.getElementById('msgModal').classList.remove('hidden');
+  try {
+    const data = await api('admin_get_messages', { username });
+    const msgs = data.messages || [];
+    if (!msgs.length) {
+      document.getElementById('modalBody').innerHTML = '<div class="empty">این کاربر هنوز پیامی نفرستاده.</div>';
+      return;
+    }
+    document.getElementById('modalBody').innerHTML = msgs.map(m => {
+      const time = m.created_at ? new Date(m.created_at).toLocaleString('fa-IR') : '';
+      return `<div class="chat-msg ${m.role === 'user' ? 'user' : 'ai'}">
+        ${(m.content || '').replace(/</g,'&lt;')}
+        <div class="chat-time">${m.role === 'user' ? '👤 کاربر' : '🤖 Mmd Ai'} • ${time}</div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    document.getElementById('modalBody').innerHTML = `<div class="empty">⚠️ ${e.message}</div>`;
+  }
+}
+
+function closeModal() {
+  document.getElementById('msgModal').classList.add('hidden');
+}
+
+async function loadCurrentAnnouncement() {
+  try {
+    const data = await api('admin_set_announcement', { message: undefined }); // No
+  } catch(e){}
+  try {
+    const res = await fetch(PROXY_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'get_announcement' })
+    });
+    const data = await res.json();
+    const txt = data.announcement || '';
+    document.getElementById('currentAnnText').textContent = txt || 'هیچ پیامی فعال نیست.';
+    document.getElementById('annInput').value = txt;
+  } catch(e) {}
+}
+
+async function sendAnnouncement() {
+  const msg = document.getElementById('annInput').value.trim();
+  if (!msg) return toast('لطفاً متن پیام را بنویسید');
+  try {
+    await api('admin_set_announcement', { message: msg });
+    toast('📢 پیام سرتاسری ارسال شد!');
+    loadCurrentAnnouncement();
+  } catch (e) { toast(e.message); }
+}
+
+async function clearAnnouncement() {
+  try {
+    await api('admin_set_announcement', { message: '' });
+    toast('پیام فعلی حذف شد 🗑');
+    loadCurrentAnnouncement();
+  } catch (e) { toast(e.message); }
+}
+
+window.addEventListener('load', () => {
+  if (adminKey) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    loadUsers();
+    loadCurrentAnnouncement();
+  }
+});
+</script>
+</body>
+</html>

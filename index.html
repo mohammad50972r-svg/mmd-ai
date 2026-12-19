@@ -411,32 +411,36 @@ function addTyping() {
 function removeTyping() {
   const el = document.getElementById('typingIndicator');
   if (el) el.remove();
-}
-
-async function askAI(userText) {
+}async function askAI(userText) {
   const prev = history.slice(-5, -1);
   const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-
-  const res = await fetch(PROXY_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text: userText,
-      context: context,
-      name: currentProfile ? currentProfile.name : 'دوست من'
-    })
+  const payload = JSON.stringify({
+    text: userText,
+    context: context,
+    name: currentProfile ? currentProfile.name : 'دوست من'
   });
 
-  if (!res.ok) {
-    let details = '';
-    try { details = await res.text(); } catch(e) {}
-    throw new Error('HTTP ' + res.status + (details ? ' - ' + details.slice(0, 120) : ''));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.reply) return data.reply;
+      if (data.error) throw new Error(data.error);
+    } catch (e) {
+      clearTimeout(timer);
+      await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+    }
   }
-
-  const data = await res.json();
-  if (data.reply) return data.reply;
-  if (data.error) throw new Error(data.error);
-  return 'نتونستم جواب بدم، دوباره امتحان کن.';
+  return '⚠️ اتصال کمی کند شد، لطفاً ۵ ثانیه بعد دوباره پیام بده.';
 }
 
 async function sendMessage() {
@@ -528,6 +532,24 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+</script>
+
+<script>
+  // بیدار کردن سرور به محض باز شدن برنامه
+  fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ping: true })
+  }).catch(() => {});
+
+  // بیدار نگه داشتن سرور هر ۴ دقیقه
+  setInterval(() => {
+    fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ping: true })
+    }).catch(() => {});
+  }, 240000);
 </script>
 </body>
 </html>

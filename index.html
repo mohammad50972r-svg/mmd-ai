@@ -247,7 +247,7 @@ input { font-family: inherit; }
 
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان به نام Mmd Ai هستی که توسط محمد ساخته شده‌ای. همیشه فقط به زبان فارسی، کوتاه، صمیمی و مفید جواب بده.';
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action';
 
 let history = [];
 let isProcessing = false;
@@ -413,43 +413,30 @@ function removeTyping() {
   if (el) el.remove();
 }
 
-async function fetchWithTimeout(url, options = {}, timeout = 20000) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeout);
-  try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
-    clearTimeout(id);
-    return res;
-  } catch (e) {
-    clearTimeout(id);
-    throw e;
-  }
-}
-
 async function askAI(userText) {
   const prev = history.slice(-5, -1);
   const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-  const prompt = SYSTEM_PROMPT + (context ? '\n\n' + context : '') + '\nکاربر: ' + userText + '\nدستیار:';
 
-  try {
-    const res = await fetchWithTimeout('https://api.keyfreeaiapi.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: 'free-ai',
-        messages: [{ role: 'user', content: prompt }]
-      })
-    }, 20000);
-    if (res.ok) {
-      const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (reply) return reply;
-    }
-  } catch(e) {}
+  const res = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text: userText,
+      context: context,
+      name: currentProfile ? currentProfile.name : 'دوست من'
+    })
+  });
 
-  return 'الان یکم سرم شلوغه یا اینترنتم کند شده 😅 لطفاً یک لحظه بعد دوباره پیام بده.';
+  if (!res.ok) {
+    let details = '';
+    try { details = await res.text(); } catch(e) {}
+    throw new Error('HTTP ' + res.status + (details ? ' - ' + details.slice(0, 120) : ''));
+  }
+
+  const data = await res.json();
+  if (data.reply) return data.reply;
+  if (data.error) throw new Error(data.error);
+  return 'نتونستم جواب بدم، دوباره امتحان کن.';
 }
 
 async function sendMessage() {
@@ -479,7 +466,7 @@ async function sendMessage() {
     speak(reply);
   } catch (err) {
     removeTyping();
-    addMessage('ai', 'الان یکم سرم شلوغه یا اینترنتم کند شده 😅 لطفاً یک لحظه بعد دوباره پیام بده.');
+    addMessage('ai', '⚠️ خطا: ' + err.message);
   } finally {
     isProcessing = false;
   }

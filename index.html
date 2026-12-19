@@ -420,27 +420,26 @@ function removeTyping() {
     name: currentProfile ? currentProfile.name : 'دوست من'
   });
 
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
-    try {
-      const res = await fetch(PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (data.reply) return data.reply;
-      if (data.error) throw new Error(data.error);
-    } catch (e) {
-      clearTimeout(timer);
-      await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
-    }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+
+  try {
+    const res = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.reply) return data.reply;
+    if (data.error) throw new Error(data.error);
+    return 'متوجه نشدم، دوباره بپرس.';
+  } catch (e) {
+    clearTimeout(timer);
+    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.';
   }
-  return '⚠️ اتصال کمی کند شد، لطفاً ۵ ثانیه بعد دوباره پیام بده.';
 }
 
 async function sendMessage() {

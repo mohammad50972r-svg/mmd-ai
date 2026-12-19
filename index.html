@@ -253,7 +253,7 @@ let history = [];
 let isProcessing = false;
 let currentProfile = null;
 let lastSentAt = 0;
-const COOLDOWN_MS = 4000;
+const COOLDOWN_MS = 7000;
 
 function openTelegram(e) {
   if (e) e.preventDefault();
@@ -346,7 +346,7 @@ function showChat() {
     const name = currentProfile ? currentProfile.name : 'دوست من';
     addMessage('ai', `سلام ${name}! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄`);
   }
-  showToast('⏳ برای هر پیامی که می‌فرستی ۳ تا ۵ ثانیه صبر کن', 5000);
+  showToast('⏳ برای هر پیامی که می‌فرستی ۵ تا ۷ ثانیه صبر کن', 5000);
 }
 
 function submitOnboarding() {
@@ -420,26 +420,28 @@ function removeTyping() {
     name: currentProfile ? currentProfile.name : 'دوست من'
   });
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
-
-  try {
-    const res = await fetch(PROXY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (data.reply) return data.reply;
-    if (data.error) throw new Error(data.error);
-    return 'متوجه نشدم، دوباره بپرس.';
-  } catch (e) {
-    clearTimeout(timer);
-    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.reply && !data.reply.includes('Draft 1 / Draft 2') && !data.reply.includes('Draft 1')) {
+        return data.reply;
+      }
+      if (data.error) throw new Error(data.error);
+    } catch (e) {
+      if (attempt === 0) {
+        await new Promise(r => setTimeout(r, 1500));
+        continue;
+      }
+      throw e;
+    }
   }
+  return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
 }
 
 async function sendMessage() {
@@ -469,7 +471,7 @@ async function sendMessage() {
     speak(reply);
   } catch (err) {
     removeTyping();
-    addMessage('ai', '⚠️ خطا: ' + err.message);
+    addMessage('ai', '⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.');
   } finally {
     isProcessing = false;
   }
@@ -534,14 +536,12 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <script>
-  // بیدار کردن سرور به محض باز شدن برنامه
   fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ping: true })
   }).catch(() => {});
 
-  // بیدار نگه داشتن سرور هر ۴ دقیقه
   setInterval(() => {
     fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
       method: 'POST',

@@ -635,5 +635,119 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 })();
 </script>
+  <script>
+(function(){
+  // تولید شناسه دستگاه برای جلوگیری از تداخل نام کاربری بین دو گوشی
+  let deviceId = localStorage.getItem('mmd_device_id');
+  if (!deviceId) {
+    deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('mmd_device_id', deviceId);
+  }
+
+  // اگر پروفایل قدیمی نام کاربری ناشناس یا خالی داشت، مجبور به ثبت نام مجدد نام کاربری کن
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (typeof currentProfile !== 'undefined' && currentProfile) {
+        const u = (currentProfile.username || '').trim().toLowerCase();
+        if (!u || u === 'ناشناس' || !/^[a-z0-9_]{3,20}$/.test(u)) {
+          const oldName = currentProfile.name || '';
+          if (typeof clearProfileStorage === 'function') clearProfileStorage();
+          currentProfile = null;
+          if (typeof history !== 'undefined') history = [];
+          const msgBox = document.getElementById('messages');
+          if (msgBox) msgBox.innerHTML = '';
+          if (typeof showOnboarding === 'function') showOnboarding();
+          const nameInput = document.getElementById('onboardName');
+          if (nameInput && oldName) nameInput.value = oldName;
+          if (typeof showToast === 'function') {
+            showToast('لطفاً یک نام کاربری یکتا (حروف انگلیسی/عدد) انتخاب کنید تا پیام‌های شما جدا ثبت شود.', 7000);
+          }
+        }
+      }
+    }, 400);
+  });
+
+  // بازنویسی ثبت نام: ثبت فوری در سرور + جلوگیری از نام کاربری تکراری
+  window.submitOnboarding = async function() {
+    const name = document.getElementById('onboardName').value.trim();
+    const usernameRaw = document.getElementById('onboardUsername').value.trim().toLowerCase();
+
+    if (name.length < 2) { alert('لطفاً نام خود را وارد کنید (حداقل ۲ حرف).'); return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(usernameRaw)) {
+      alert('نام کاربری باید ۳ تا ۲۰ کاراکتر باشد و فقط شامل حروف انگلیسی کوچک، عدد و _ باشد.\nمثال: mohammad');
+      return;
+    }
+
+    try {
+      const res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register_user', name, username: usernameRaw, deviceId })
+      });
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        if (String(data.error).includes('username_taken')) {
+          alert('این نام کاربری قبلاً استفاده شده است. لطفاً نام کاربری دیگری انتخاب کنید.');
+        } else {
+          alert('خطا در ثبت‌نام: ' + (data.error || res.status));
+        }
+        return;
+      }
+
+      const profile = { name, username: usernameRaw, createdAt: Date.now() };
+      if (typeof saveProfile === 'function') saveProfile(profile);
+      currentProfile = profile;
+      if (typeof showChat === 'function') showChat();
+      if (typeof showToast === 'function') showToast('ثبت‌نام با موفقیت انجام شد ✅', 2500);
+    } catch (e) {
+      alert('خطا در اتصال به سرور: ' + e.message);
+    }
+  };
+
+  // بازنویسی askAI برای ارسال حتمی نام کاربری یکتا
+  window.askAI = async function(userText) {
+    if (!currentProfile || !currentProfile.username || currentProfile.username === 'ناشناس') {
+      if (typeof showOnboarding === 'function') showOnboarding();
+      throw new Error('لطفاً ابتدا نام کاربری خود را ثبت کنید');
+    }
+
+    const prev = history.slice(-5, -1);
+    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
+    const payload = JSON.stringify({
+      text: userText,
+      context: context,
+      name: currentProfile.name || 'دوست من',
+      username: currentProfile.username
+    });
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data.banned) {
+          const box = document.querySelector('.input-area');
+          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
+          const inp = document.getElementById('inputBox');
+          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
+          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
+        }
+        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
+        if (data.error) throw new Error(data.error);
+      } catch (e) {
+        if (attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }
+        throw e;
+      }
+    }
+    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
+  };
+})();
+</script>
 </body>
 </html>

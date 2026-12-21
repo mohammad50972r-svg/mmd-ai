@@ -8,215 +8,87 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #08040f;
-  --card: rgba(30, 18, 55, 0.65);
-  --border: rgba(168, 85, 247, 0.28);
-  --primary: #a855f7;
-  --primary-2: #d8b4fe;
-  --accent: #22d3ee;
-  --text: #f5f3ff;
-  --text-2: #a89cc4;
-  --text-3: #6b5f85;
-  --glow: rgba(168, 85, 247, 0.55);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body {
-  font-family: 'Vazirmatn', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-  direction: rtl;
-}
-body {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(168,85,247,0.30), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 10% 110%, rgba(34,211,238,0.14), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(168,85,247,0.18), transparent 55%),
-    var(--bg);
-  background-attachment: fixed;
-}
-button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-input { font-family: inherit; }
-.hidden { display: none !important; }
-
-.orb-wrap { position: relative; width: 200px; height: 200px; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; }
-.orb {
-  width: 140px; height: 140px; border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #e0d0ff 0%, #a855f7 40%, #6d28d9 70%, #1e1b4b 100%);
-  box-shadow: 0 0 40px var(--glow), 0 0 80px rgba(168,85,247,0.4), inset -10px -10px 30px rgba(0,0,0,0.5), inset 10px 10px 30px rgba(255,255,255,0.15);
-  animation: orbFloat 3s ease-in-out infinite; position: relative;
-}
-.orb::before {
-  content: ''; position: absolute; top: 15%; left: 20%; width: 30%; height: 30%;
-  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.8), transparent 70%);
-  filter: blur(2px);
-}
-@keyframes orbFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.03); } }
-.orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--primary); opacity: 0.4; animation: ringPulse 2s ease-in-out infinite; }
-.orb-ring:nth-child(2) { animation-delay: 0.5s; }
-@keyframes ringPulse { 0% { transform: scale(0.9); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
-
-#onboarding {
-  min-height: 100vh; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; padding: 30px 22px; text-align: center;
-}
-#onboarding h1 {
-  font-size: 38px; font-weight: 800; margin-bottom: 8px;
-  background: linear-gradient(135deg, #fff 0%, #d8b4fe 50%, #22d3ee 100%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-#onboarding .subtitle { color: var(--text-2); font-size: 15px; margin-bottom: 22px; }
-.onboard-card {
-  width: 100%; max-width: 400px;
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 24px; padding: 26px 20px;
-  backdrop-filter: blur(20px);
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}
-.onboard-card h2 { font-size: 20px; margin-bottom: 6px; }
-.onboard-card p { color: var(--text-2); font-size: 13px; margin-bottom: 18px; line-height: 1.7; }
-.field { text-align: right; margin-bottom: 14px; }
-.field label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
-.field input {
-  width: 100%; background: rgba(255,255,255,0.05);
-  border: 1px solid var(--border); border-radius: 14px;
-  padding: 12px 14px; color: var(--text); font-size: 15px; outline: none;
-}
-.field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
-.btn-primary {
-  width: 100%; background: linear-gradient(135deg, #a855f7, #7c3aed);
-  color: #fff; padding: 14px; border-radius: 14px;
-  font-size: 16px; font-weight: 700;
-  box-shadow: 0 6px 24px rgba(168,85,247,0.4); margin-top: 6px;
-}
-
-#chat { min-height: 100vh; display: flex; flex-direction: column; }
-.chat-header {
-  padding: 12px 14px; display: flex; align-items: center; gap: 10px;
-  background: rgba(10, 6, 20, 0.75); backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
-}
-.avatar-mini {
-  width: 42px; height: 42px; border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #e0d0ff, #a855f7 50%, #4c1d95);
-  box-shadow: 0 0 15px var(--glow); flex-shrink: 0;
-}
-.header-info { flex: 1; min-width: 0; }
-.header-info h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
-.header-info p { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.header-info p::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; animation: pulseDot 2s infinite; flex-shrink: 0; }
-@keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-.header-btn {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: rgba(168,85,247,0.15); border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 17px; transition: all 0.2s; text-decoration: none; flex-shrink: 0;
-}
-
-#messages { flex: 1; padding: 20px 16px 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-.msg {
-  max-width: 82%; padding: 12px 16px; border-radius: 20px;
-  font-size: 15px; line-height: 1.8; word-wrap: break-word;
-  animation: msgIn 0.3s ease;
-}
-@keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.msg.ai {
-  align-self: flex-start;
-  background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(124,58,237,0.14));
-  border: 1px solid var(--border); border-bottom-right-radius: 6px; color: var(--text);
-}
-.msg.user {
-  align-self: flex-end;
-  background: linear-gradient(135deg, #a855f7, #7c3aed);
-  border-bottom-left-radius: 6px; color: #fff;
-  box-shadow: 0 4px 20px rgba(168,85,247,0.35);
-}
-.speak-btn { display: inline-block; margin-left: 6px; font-size: 13px; opacity: 0.75; cursor: pointer; vertical-align: middle; }
-
-.typing { display: flex; gap: 4px; padding: 4px 0; }
-.typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-2); animation: typing 1.2s infinite; }
-.typing span:nth-child(2) { animation-delay: 0.2s; }
-.typing span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes typing { 0%,60%,100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
-
-.input-area {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  padding: 12px 14px 16px;
-  background: linear-gradient(to top, rgba(8,4,15,0.98) 60%, rgba(8,4,15,0));
-  display: flex; align-items: center; gap: 8px; z-index: 20;
-}
-.input-box {
-  flex: 1; background: rgba(30, 18, 55, 0.85);
-  border: 1px solid var(--border); border-radius: 100px;
-  padding: 12px 18px; color: var(--text); font-size: 15px; outline: none;
-  backdrop-filter: blur(20px); transition: all 0.2s;
-}
-.input-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
-.input-box::placeholder { color: var(--text-3); }
-.circle-btn {
-  width: 48px; height: 48px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 20px; transition: transform 0.15s; flex-shrink: 0;
-}
-.circle-btn:active { transform: scale(0.88); }
-.circle-btn.mic { background: rgba(168,85,247,0.15); border: 1px solid var(--border); color: var(--primary-2); }
-.circle-btn.mic.recording { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444; color: #fff; animation: recPulse 1s infinite; }
-@keyframes recPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); } 50% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
-.circle-btn.send { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; box-shadow: 0 4px 16px rgba(168,85,247,0.5); }
-
-.fab-support {
-  position: fixed; right: 16px; bottom: 95px;
-  width: 58px; height: 58px; border-radius: 50%;
-  background: linear-gradient(135deg, #22d3ee, #0ea5e9);
-  color: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 28px; box-shadow: 0 8px 30px rgba(34,211,238,0.55), 0 0 20px rgba(34,211,238,0.35);
-  z-index: 9999; text-decoration: none;
-  animation: fabPulse 2s infinite;
-}
-.fab-support:active { transform: scale(0.9); }
-@keyframes fabPulse {
-  0%, 100% { box-shadow: 0 8px 30px rgba(34,211,238,0.55), 0 0 0 0 rgba(34,211,238,0.45); }
-  50% { box-shadow: 0 8px 30px rgba(34,211,238,0.55), 0 0 0 12px rgba(34,211,238,0); }
-}
-
-.toast {
-  position: fixed; top: 75px; left: 50%; transform: translateX(-50%);
-  background: linear-gradient(135deg, #a855f7, #7c3aed);
-  color: #fff; padding: 10px 20px; border-radius: 100px;
-  font-size: 13px; font-weight: 600; z-index: 9998;
-  box-shadow: 0 8px 25px rgba(168,85,247,0.55);
-  white-space: nowrap; max-width: 92vw;
-  overflow: hidden; text-overflow: ellipsis;
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.toast.fade { opacity: 0; transform: translateX(-50%) translateY(-15px); }
-
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 10px; }
+:root{--bg:#08040f;--card:rgba(30,18,55,.65);--border:rgba(168,85,247,.28);--primary:#a855f7;--primary-2:#d8b4fe;--accent:#22d3ee;--text:#f5f3ff;--text-2:#a89cc4;--text-3:#6b5f85;--glow:rgba(168,85,247,.55);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:'Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;direction:rtl;}
+body{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(168,85,247,.3),transparent 60%),radial-gradient(ellipse 60% 40% at 10% 110%,rgba(34,211,238,.14),transparent 55%),radial-gradient(ellipse 60% 40% at 90% 110%,rgba(168,85,247,.18),transparent 55%),var(--bg);background-attachment:fixed;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;}
+.hidden{display:none!important;}
+.orb-wrap{position:relative;width:200px;height:200px;margin-bottom:30px;display:flex;align-items:center;justify-content:center;}
+.orb{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e0d0ff 0%,#a855f7 40%,#6d28d9 70%,#1e1b4b 100%);box-shadow:0 0 40px var(--glow),0 0 80px rgba(168,85,247,.4),inset -10px -10px 30px rgba(0,0,0,.5),inset 10px 10px 30px rgba(255,255,255,.15);animation:orbFloat 3s ease-in-out infinite;position:relative;}
+.orb::before{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 70%);filter:blur(2px);}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.03)}}
+.orb-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--primary);opacity:.4;animation:ringPulse 2s ease-in-out infinite;}
+.orb-ring:nth-child(2){animation-delay:.5s;}
+@keyframes ringPulse{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.5);opacity:0}}
+#onboarding{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;text-align:center;}
+#onboarding h1{font-size:38px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,#fff 0%,#d8b4fe 50%,#22d3ee 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#onboarding .subtitle{color:var(--text-2);font-size:15px;margin-bottom:22px;}
+.onboard-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px 20px;backdrop-filter:blur(20px);box-shadow:0 10px 40px rgba(0,0,0,.5);}
+.onboard-card h2{font-size:20px;margin-bottom:6px;}
+.onboard-card p{color:var(--text-2);font-size:13px;margin-bottom:18px;line-height:1.7;}
+.field{text-align:right;margin-bottom:14px;}
+.field label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;}
+.field input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:var(--text);font-size:15px;outline:none;}
+.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(168,85,247,.15);}
+.btn-primary{width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;padding:14px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 6px 24px rgba(168,85,247,.4);margin-top:6px;}
+#chat{min-height:100vh;display:flex;flex-direction:column;}
+.chat-header{padding:12px 14px;display:flex;align-items:center;gap:10px;background:rgba(10,6,20,.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;}
+.avatar-mini{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e0d0ff,#a855f7 50%,#4c1d95);box-shadow:0 0 15px var(--glow);flex-shrink:0;}
+.header-info{flex:1;min-width:0;}
+.header-info h2{font-size:16px;font-weight:700;margin-bottom:2px;}
+.header-info p{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.header-info p::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;animation:pulseDot 2s infinite;flex-shrink:0;}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
+.header-btn{width:38px;height:38px;border-radius:50%;background:rgba(168,85,247,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;text-decoration:none;flex-shrink:0;}
+#messages{flex:1;padding:20px 16px 110px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+.msg{max-width:82%;padding:12px 16px;border-radius:20px;font-size:15px;line-height:1.8;word-wrap:break-word;animation:msgIn .3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.msg.ai{align-self:flex-start;background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(124,58,237,.14));border:1px solid var(--border);border-bottom-right-radius:6px;color:var(--text);}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#a855f7,#7c3aed);border-bottom-left-radius:6px;color:#fff;box-shadow:0 4px 20px rgba(168,85,247,.35);}
+.speak-btn{display:inline-block;margin-left:6px;font-size:13px;opacity:.75;cursor:pointer;vertical-align:middle;}
+.typing{display:flex;gap:4px;padding:4px 0;}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--primary-2);animation:typing 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+.input-area{position:fixed;bottom:0;left:0;right:0;padding:12px 14px 16px;background:linear-gradient(to top,rgba(8,4,15,.98) 60%,rgba(8,4,15,0));display:flex;align-items:center;gap:8px;z-index:20;}
+.input-box{flex:1;background:rgba(30,18,55,.85);border:1px solid var(--border);border-radius:100px;padding:12px 18px;color:var(--text);font-size:15px;outline:none;backdrop-filter:blur(20px);}
+.input-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(168,85,247,.15);}
+.input-box::placeholder{color:var(--text-3);}
+.circle-btn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.circle-btn.mic{background:rgba(168,85,247,.15);border:1px solid var(--border);color:var(--primary-2);}
+.circle-btn.mic.recording{background:linear-gradient(135deg,#ef4444,#dc2626);border-color:#ef4444;color:#fff;animation:recPulse 1s infinite;}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.circle-btn.send{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(168,85,247,.5);}
+.fab-support{position:fixed;right:16px;bottom:95px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 30px rgba(34,211,238,.55);z-index:9999;text-decoration:none;}
+.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:9998;box-shadow:0 8px 25px rgba(168,85,247,.55);max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.global-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:10001;align-items:center;justify-content:center;padding:20px;}
+.global-modal-box{background:#16162e;border:1px solid rgba(245,158,11,.5);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.3);}
+.global-modal-box h3{color:#f59e0b;margin:0 0 12px;font-size:20px;}
+.global-modal-box p{color:#fff;line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-wrap;}
+.global-modal-btn{width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border:none;padding:13px;border-radius:14px;font-size:15px;font-weight:700;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(168,85,247,.4);border-radius:10px;}
 </style>
 </head>
 <body>
 
 <div id="onboarding">
-  <div class="orb-wrap">
-    <div class="orb-ring"></div>
-    <div class="orb-ring"></div>
-    <div class="orb"></div>
-  </div>
+  <div class="orb-wrap"><div class="orb-ring"></div><div class="orb-ring"></div><div class="orb"></div></div>
   <h1>Mmd Ai</h1>
   <p class="subtitle">دستیار هوشمند فارسی‌زبان شما 🪄</p>
   <div class="onboard-card">
     <h2>خوش آمدی 👋</h2>
-    <p>برای شروع فقط نام و نام کاربری‌ات را وارد کن. این اطلاعات فقط روی همین گوشی ذخیره می‌شود و دفعه بعد دیگر پرسیده نمی‌شود.</p>
+    <p>نام خود و یک نام کاربری یکتا (فقط حروف انگلیسی کوچک، عدد و _) وارد کن. دفعه بعد دیگر پرسیده نمی‌شود.</p>
     <div class="field">
       <label>نام شما</label>
       <input id="onboardName" type="text" placeholder="مثلاً محمد" autocomplete="off">
     </div>
     <div class="field">
-      <label>نام کاربری</label>
+      <label>نام کاربری یکتا</label>
       <input id="onboardUsername" type="text" placeholder="مثلاً mohammad" autocomplete="off" dir="ltr" style="text-align:left;">
     </div>
     <button class="btn-primary" onclick="submitOnboarding()">ثبت و شروع گفتگو</button>
@@ -242,607 +114,227 @@ input { font-family: inherit; }
 </div>
 
 <a href="javascript:void(0)" onclick="openTelegram(event)" class="fab-support" title="پشتیبانی در تلگرام">💬</a>
-
 <div id="toast" class="toast hidden"></div>
+
+<div id="globalAnnModal" class="global-modal">
+  <div class="global-modal-box">
+    <div style="font-size:42px;margin-bottom:10px;">📢</div>
+    <h3>اطلاعیه مدیریت Mmd Ai</h3>
+    <p id="globalAnnText"></p>
+    <button class="global-modal-btn" onclick="document.getElementById('globalAnnModal').style.display='none'">متوجه شدم ✅</button>
+  </div>
+</div>
 
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action';
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/api2';
+let deviceId = localStorage.getItem('mmd_device_id');
+if (!deviceId) { deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mmd_device_id', deviceId); }
 
 let history = [];
 let isProcessing = false;
 let currentProfile = null;
 let lastSentAt = 0;
-const COOLDOWN_MS = 7000;
+const COOLDOWN_MS = 4000;
 
-function openTelegram(e) {
-  if (e) e.preventDefault();
-  try { window.open('https://t.me/Mohamad55954', '_blank'); } catch(err) { window.location.href = 'https://t.me/Mohamad55954'; }
+function openTelegram(e){ if(e)e.preventDefault(); try{window.open('https://t.me/Mohamad55954','_blank');}catch(err){location.href='https://t.me/Mohamad55954';} }
+
+let toastTimer=null;
+function showToast(text,duration=5000){
+  const el=document.getElementById('toast'); if(!el)return;
+  el.textContent=text; el.classList.remove('hidden');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.add('hidden'),duration);
 }
 
-let toastTimer = null;
-function showToast(text, duration = 5000) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = text;
-  el.classList.remove('hidden', 'fade');
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.classList.add('fade');
-    setTimeout(() => el.classList.add('hidden'), 500);
-  }, duration);
+function saveProfile(p){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(p));}catch(e){}
+  try{document.cookie=STORAGE_KEY+'='+encodeURIComponent(JSON.stringify(p))+'; max-age=31536000; path=/; SameSite=Lax';}catch(e){}
 }
-
-function saveProfile(profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch(e) {}
-  try { document.cookie = STORAGE_KEY + '=' + encodeURIComponent(JSON.stringify(profile)) + '; max-age=31536000; path=/; SameSite=Lax'; } catch(e) {}
-  try {
-    const req = indexedDB.open('MmdAiDB', 1);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('profile')) db.createObjectStore('profile');
-    };
-    req.onsuccess = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('profile')) return;
-      const tx = db.transaction('profile', 'readwrite');
-      tx.objectStore('profile').put(JSON.stringify(profile), 'profile');
-    };
-  } catch(e) {}
+function loadProfile(cb){
+  try{const p=localStorage.getItem(STORAGE_KEY); if(p)return cb(JSON.parse(p));}catch(e){}
+  try{const c=document.cookie.split('; ').find(r=>r.startsWith(STORAGE_KEY+'=')); if(c)return cb(JSON.parse(decodeURIComponent(c.split('=')[1])));}catch(e){}
+  cb(null);
 }
-
-function loadProfile(callback) {
-  try { const p = localStorage.getItem(STORAGE_KEY); if (p) { callback(JSON.parse(p)); return; } } catch(e) {}
-  try {
-    const c = document.cookie.split('; ').find(row => row.startsWith(STORAGE_KEY + '='));
-    if (c) { callback(JSON.parse(decodeURIComponent(c.split('=')[1]))); return; }
-  } catch(e) {}
-  try {
-    const req = indexedDB.open('MmdAiDB', 1);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('profile')) db.createObjectStore('profile');
-    };
-    req.onsuccess = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('profile')) { callback(null); return; }
-      const tx = db.transaction('profile', 'readonly');
-      const getReq = tx.objectStore('profile').get('profile');
-      getReq.onsuccess = () => { if (getReq.result) callback(JSON.parse(getReq.result)); else callback(null); };
-      getReq.onerror = () => callback(null);
-    };
-    req.onerror = () => callback(null);
-  } catch(e) { callback(null); }
+function clearProfileStorage(){
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  try{document.cookie=STORAGE_KEY+'=; max-age=0; path=/';}catch(e){}
 }
-
-function clearProfileStorage() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
-  try { document.cookie = STORAGE_KEY + '=; max-age=0; path=/'; } catch(e) {}
-  try {
-    const req = indexedDB.open('MmdAiDB', 1);
-    req.onsuccess = (e) => {
-      const db = e.target.result;
-      if (db.objectStoreNames.contains('profile')) {
-        const tx = db.transaction('profile', 'readwrite');
-        tx.objectStore('profile').delete('profile');
-      }
-    };
-  } catch(e) {}
-}
-
-function showOnboarding() {
+function showOnboarding(){
   document.getElementById('chat').classList.add('hidden');
   document.getElementById('onboarding').classList.remove('hidden');
 }
-
-function showChat() {
+function showChat(){
   document.getElementById('onboarding').classList.add('hidden');
   document.getElementById('chat').classList.remove('hidden');
-  if (currentProfile) {
-    const line = document.getElementById('headerUserLine');
-    if (line) line.textContent = 'آنلاین • ' + currentProfile.name;
+  if(currentProfile){const l=document.getElementById('headerUserLine'); if(l) l.textContent='آنلاین • '+currentProfile.name;}
+  if(history.length===0){
+    const name=currentProfile?currentProfile.name:'دوست من';
+    addMessage('ai','سلام '+name+'! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄');
   }
-  if (history.length === 0) {
-    const name = currentProfile ? currentProfile.name : 'دوست من';
-    addMessage('ai', `سلام ${name}! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄`);
-  }
-  showToast('⏳ برای هر پیامی که می‌فرستی ۵ تا ۷ ثانیه صبر کن', 5000);
 }
-
-function submitOnboarding() {
-  const name = document.getElementById('onboardName').value.trim();
-  const username = document.getElementById('onboardUsername').value.trim();
-  if (name.length < 2) { alert('لطفاً نام خود را وارد کنید (حداقل ۲ حرف).'); return; }
-  if (username.length < 3) { alert('نام کاربری حداقل ۳ حرف باشد.'); return; }
-  const profile = { name, username, createdAt: Date.now() };
-  saveProfile(profile);
-  currentProfile = profile;
-  showChat();
+async function submitOnboarding(){
+  const name=document.getElementById('onboardName').value.trim();
+  const username=document.getElementById('onboardUsername').value.trim().toLowerCase();
+  if(name.length<2){alert('لطفاً نام خود را وارد کنید (حداقل ۲ حرف).');return;}
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){alert('نام کاربری باید ۳ تا ۲۰ کاراکتر باشد و فقط شامل حروف انگلیسی کوچک، عدد و _ باشد.\nمثال: mohammad');return;}
+  try{
+    const res=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'register_user',name,username,deviceId})});
+    const data=await res.json();
+    if(!res.ok||data.error){
+      if(String(data.error).includes('username_taken')) alert('این نام کاربری قبلاً استفاده شده است. لطفاً نام کاربری دیگری انتخاب کنید.');
+      else alert('خطا در ثبت‌نام: '+(data.error||res.status));
+      return;
+    }
+    const profile={name,username,createdAt:Date.now()};
+    saveProfile(profile); currentProfile=profile; showChat();
+    showToast('ثبت‌نام با موفقیت انجام شد ✅',2500);
+  }catch(e){alert('خطا در اتصال به سرور: '+e.message);}
 }
-
-function editProfile() {
-  if (!confirm('می‌خواهی نام و نام کاربری‌ات را تغییر بدهی؟')) return;
-  clearProfileStorage();
-  currentProfile = null;
-  history = [];
-  document.getElementById('messages').innerHTML = '';
-  document.getElementById('onboardName').value = '';
-  document.getElementById('onboardUsername').value = '';
+function editProfile(){
+  if(!confirm('می‌خواهی نام و نام کاربری‌ات را تغییر بدهی؟'))return;
+  clearProfileStorage(); currentProfile=null; history=[];
+  document.getElementById('messages').innerHTML='';
+  document.getElementById('onboardName').value=''; document.getElementById('onboardUsername').value='';
   showOnboarding();
 }
-
-function clearChat() {
-  if (!confirm('گفتگوی جدید شروع بشه؟')) return;
-  history = [];
-  document.getElementById('messages').innerHTML = '';
-  const name = currentProfile ? currentProfile.name : 'دوست من';
-  addMessage('ai', `سلام دوباره ${name}! 👋 گفتگوی جدید شروع شد.`);
+function clearChat(){
+  if(!confirm('گفتگوی جدید شروع بشه؟'))return;
+  history=[]; document.getElementById('messages').innerHTML='';
+  const name=currentProfile?currentProfile.name:'دوست من';
+  addMessage('ai','سلام دوباره '+name+'! 👋 گفتگوی جدید شروع شد.');
 }
-
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addMessage(role,text){
+  const box=document.getElementById('messages'); const div=document.createElement('div');
+  div.className='msg '+role;
+  if(role==='ai'){ div.innerHTML='<span class="speak-btn" onclick="speak(this.parentElement.dataset.text)">🔊</span>'+escapeHtml(text); div.dataset.text=text; }
+  else div.textContent=text;
+  box.appendChild(div); box.scrollTop=box.scrollHeight; return div;
 }
-
-function addMessage(role, text) {
-  const box = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg ' + role;
-  if (role === 'ai') {
-    div.innerHTML = `<span class="speak-btn" onclick="speak(this.parentElement.dataset.text)">🔊</span>${escapeHtml(text)}`;
-    div.dataset.text = text;
-  } else {
-    div.textContent = text;
-  }
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  return div;
+function addTyping(){
+  const box=document.getElementById('messages'); const div=document.createElement('div');
+  div.className='msg ai'; div.id='typingIndicator';
+  div.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  box.appendChild(div); box.scrollTop=box.scrollHeight;
 }
-
-function addTyping() {
-  const box = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg ai';
-  div.id = 'typingIndicator';
-  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-}
-
-function removeTyping() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
-}async function askAI(userText) {
-  const prev = history.slice(-5, -1);
-  const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-  const payload = JSON.stringify({
-    text: userText,
-    context: context,
-    name: currentProfile ? currentProfile.name : 'دوست من'
-  });
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (data.reply && !data.reply.includes('Draft 1 / Draft 2') && !data.reply.includes('Draft 1')) {
-        return data.reply;
+function removeTyping(){const el=document.getElementById('typingIndicator'); if(el)el.remove();}async function askAI(userText){
+  const prev=history.slice(-5,-1);
+  const context=prev.map(m=>(m.role==='user'?'کاربر: ':'دستیار: ')+m.content.slice(0,150)).join('\n');
+  const payload=JSON.stringify({text:userText,context:context,name:currentProfile?currentProfile.name:'دوست من',username:currentProfile?currentProfile.username:''});
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const res=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const data=await res.json();
+      if(data.announcement) showAnn(data.announcement);
+      if(data.banned){
+        const box=document.querySelector('.input-area'); if(box){box.style.opacity='.4';box.style.pointerEvents='none';}
+        const inp=document.getElementById('inputBox'); if(inp){inp.placeholder='حساب شما توسط مدیریت مسدود شده است ⛔';inp.disabled=true;}
+        return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
       }
-      if (data.error) throw new Error(data.error);
-    } catch (e) {
-      if (attempt === 0) {
-        await new Promise(r => setTimeout(r, 1500));
-        continue;
-      }
+      if(data.reply) return data.reply;
+      if(data.error) throw new Error(data.error);
+    }catch(e){
+      if(attempt===0){await new Promise(r=>setTimeout(r,900));continue;}
       throw e;
     }
   }
   return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
 }
 
-async function sendMessage() {
-  const input = document.getElementById('inputBox');
-  const text = input.value.trim();
-  if (!text || isProcessing) return;
-
-  const now = Date.now();
-  if (now - lastSentAt < COOLDOWN_MS) {
-    const remaining = Math.ceil((COOLDOWN_MS - (now - lastSentAt)) / 1000);
-    showToast(`⏳ لطفاً ${remaining} ثانیه صبر کن...`, 1500);
-    return;
+async function sendMessage(){
+  const input=document.getElementById('inputBox');
+  const text=input.value.trim();
+  if(!text||isProcessing)return;
+  const now=Date.now();
+  if(now-lastSentAt<COOLDOWN_MS){
+    const remaining=Math.ceil((COOLDOWN_MS-(now-lastSentAt))/1000);
+    showToast('⏳ لطفاً '+remaining+' ثانیه صبر کن...',1500); return;
   }
-
-  lastSentAt = now;
-  isProcessing = true;
-  input.value = '';
-  addMessage('user', text);
-  addTyping();
-
-  try {
-    history.push({ role: 'user', content: text });
-    const reply = await askAI(text);
+  lastSentAt=now; isProcessing=true; input.value='';
+  addMessage('user',text); addTyping();
+  try{
+    history.push({role:'user',content:text});
+    const reply=await askAI(text);
     removeTyping();
-    history.push({ role: 'assistant', content: reply });
-    addMessage('ai', reply);
+    history.push({role:'assistant',content:reply});
+    addMessage('ai',reply);
     speak(reply);
-  } catch (err) {
+  }catch(err){
     removeTyping();
-    addMessage('ai', '⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.');
-  } finally {
-    isProcessing = false;
+    addMessage('ai','⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.');
+  }finally{ isProcessing=false; }
+}
+
+function speak(text){
+  if(!text)return;
+  if('speechSynthesis' in window){
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text); u.lang='fa-IR'; u.rate=1.0;
+      const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('fa'));
+      if(v)u.voice=v;
+      speechSynthesis.speak(u); return;
+    }catch(e){}
   }
+  try{
+    const shortText=text.slice(0,180);
+    const audio=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q='+encodeURIComponent(shortText));
+    audio.play().catch(()=>{});
+  }catch(e){}
 }
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'fa-IR';
-  u.rate = 1.0;
-  const voices = speechSynthesis.getVoices();
-  const faVoice = voices.find(v => v.lang && v.lang.startsWith('fa'));
-  if (faVoice) u.voice = faVoice;
-  speechSynthesis.speak(u);
-}
-
-let recognition = null;
-let isRecording = false;
-
-function initRecognition() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return null;
-  const r = new SR();
-  r.lang = 'fa-IR';
-  r.continuous = false;
-  r.interimResults = false;
-  r.onresult = (e) => {
-    document.getElementById('inputBox').value = e.results[0][0].transcript;
-    stopMic();
-    sendMessage();
-  };
-  r.onerror = () => stopMic();
-  r.onend = () => { if (isRecording) stopMic(); };
+let recognition=null, isRecording=false;
+function initRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR)return null;
+  const r=new SR(); r.lang='fa-IR'; r.continuous=false; r.interimResults=false;
+  r.onresult=(e)=>{document.getElementById('inputBox').value=e.results[0][0].transcript; stopMic(); sendMessage();};
+  r.onerror=()=>stopMic();
+  r.onend=()=>{if(isRecording)stopMic();};
   return r;
 }
+function toggleMic(){
+  if(!recognition)recognition=initRecognition();
+  if(!recognition){showToast('🎤 میکروفون در این حالت پشتیبانی نمی‌شود؛ پیام خود را تایپ کنید.',3000);return;}
+  if(isRecording){recognition.stop();stopMic();}
+  else{try{recognition.start();isRecording=true;document.getElementById('micBtn').classList.add('recording');}catch(e){showToast('🎤 دسترسی به میکروفون داده نشد.',3000);}}
+}
+function stopMic(){isRecording=false;document.getElementById('micBtn').classList.remove('recording');}
 
-function toggleMic() {
-  if (!recognition) recognition = initRecognition();
-  if (!recognition) { alert('مرورگر شما از میکروفون پشتیبانی نمی‌کند. لطفاً از Google Chrome استفاده کنید.'); return; }
-  if (isRecording) { recognition.stop(); stopMic(); }
-  else {
-    try { recognition.start(); isRecording = true; document.getElementById('micBtn').classList.add('recording'); } catch(e) { console.error(e); }
-  }
+let lastAnn=localStorage.getItem('mmd_last_ann_v2')||'';
+function showAnn(msg,force){
+  if(!msg||!msg.trim())return;
+  const clean=msg.trim();
+  if(!force&&clean===lastAnn)return;
+  lastAnn=clean; localStorage.setItem('mmd_last_ann_v2',clean);
+  document.getElementById('globalAnnText').textContent=clean;
+  document.getElementById('globalAnnModal').style.display='flex';
+}
+async function checkAnn(force){
+  try{
+    const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_announcement'})});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d.announcement) showAnn(d.announcement,force);
+  }catch(e){}
 }
 
-function stopMic() {
-  isRecording = false;
-  document.getElementById('micBtn').classList.remove('recording');
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadProfile((profile) => {
-    if (profile && profile.name && profile.username) {
-      currentProfile = profile;
-      showChat();
-    } else {
-      showOnboarding();
+window.addEventListener('DOMContentLoaded',()=>{
+  loadProfile(profile=>{
+    const valid=profile&&/^[a-z0-9_]{3,20}$/.test((profile.username||'').toLowerCase());
+    if(valid){currentProfile=profile;showChat();}
+    else{
+      if(profile){try{clearProfileStorage();}catch(e){}}
+      currentProfile=null;history=[];showOnboarding();
+      if(profile&&profile.name){const n=document.getElementById('onboardName');if(n)n.value=profile.name;}
+      if(profile)showToast('لطفاً یک نام کاربری یکتا (حروف انگلیسی/عدد) ثبت کنید تا پیام‌ها جدا ثبت شوند.',6000);
     }
   });
+  setTimeout(()=>checkAnn(false),900);
+  setInterval(()=>{ if(!document.getElementById('typingIndicator')) checkAnn(false); },15000);
+  fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ping:true})}).catch(()=>{});
 });
-</script>
-
-<script>
-  fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ping: true })
-  }).catch(() => {});
-
-  setInterval(() => {
-    fetch('https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-action', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ping: true })
-    }).catch(() => {});
-  }, 240000);
-</script>
-  <script>
-(function(){
-  const ANN_KEY = 'mmd_last_announcement';
-  let lastShown = localStorage.getItem(ANN_KEY) || '';
-
-  function ensureModal() {
-    if (document.getElementById('globalAnnModal')) return;
-    const m = document.createElement('div');
-    m.id = 'globalAnnModal';
-    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:10000;align-items:center;justify-content:center;padding:20px;direction:rtl;';
-    m.innerHTML = `<div style="background:#16162e;border:1px solid rgba(245,158,11,.5);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.3);font-family:Vazirmatn,sans-serif;">
-      <div style="font-size:42px;margin-bottom:10px;">📢</div>
-      <h3 style="color:#f59e0b;margin:0 0 12px;font-size:20px;">اطلاعیه مدیریت Mmd Ai</h3>
-      <p id="globalAnnText" style="color:#fff;line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-wrap;"></p>
-      <button onclick="document.getElementById('globalAnnModal').style.display='none'" style="width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border:none;padding:13px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">متوجه شدم ✅</button>
-    </div>`;
-    document.body.appendChild(m);
-    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
-  }
-
-  function showAnn(msg) {
-    if (!msg || !msg.trim()) return;
-    const clean = msg.trim();
-    if (clean === lastShown) return;
-    lastShown = clean;
-    localStorage.setItem(ANN_KEY, clean);
-    ensureModal();
-    document.getElementById('globalAnnText').textContent = clean;
-    document.getElementById('globalAnnModal').style.display = 'flex';
-  }
-
-  async function checkAnn() {
-    try {
-      const r = await fetch(PROXY_URL, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ action: 'get_announcement' })
-      });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (d.announcement) showAnn(d.announcement);
-    } catch(e){}
-  }
-
-  // جایگزینی askAI برای ارسال نام کاربری، نمایش پیام سرتاسری و بررسی مسدود بودن
-  askAI = async function(userText) {
-    const prev = history.slice(-5, -1);
-    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-    const payload = JSON.stringify({
-      text: userText, context,
-      name: currentProfile ? currentProfile.name : 'دوست من',
-      username: currentProfile ? currentProfile.username : 'ناشناس'
-    });
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(PROXY_URL, {
-          method:'POST', headers:{'Content-Type':'application/json'}, body: payload
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        if (data.banned) {
-          const box = document.querySelector('.input-area');
-          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
-          const inp = document.getElementById('inputBox');
-          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
-          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
-        }
-        if (data.announcement) showAnn(data.announcement);
-        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
-        if (data.error) throw new Error(data.error);
-      } catch (e) {
-        if (attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }
-        throw e;
-      }
-    }
-    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
-  };
-
-  window.addEventListener('load', () => {
-    setTimeout(checkAnn, 1200);
-    setInterval(checkAnn, 15000);
-  });
-})();
-</script>
-  <script>
-(function(){
-  // تولید شناسه دستگاه برای جلوگیری از تداخل نام کاربری بین دو گوشی
-  let deviceId = localStorage.getItem('mmd_device_id');
-  if (!deviceId) {
-    deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem('mmd_device_id', deviceId);
-  }
-
-  // اگر پروفایل قدیمی نام کاربری ناشناس یا خالی داشت، مجبور به ثبت نام مجدد نام کاربری کن
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      if (typeof currentProfile !== 'undefined' && currentProfile) {
-        const u = (currentProfile.username || '').trim().toLowerCase();
-        if (!u || u === 'ناشناس' || !/^[a-z0-9_]{3,20}$/.test(u)) {
-          const oldName = currentProfile.name || '';
-          if (typeof clearProfileStorage === 'function') clearProfileStorage();
-          currentProfile = null;
-          if (typeof history !== 'undefined') history = [];
-          const msgBox = document.getElementById('messages');
-          if (msgBox) msgBox.innerHTML = '';
-          if (typeof showOnboarding === 'function') showOnboarding();
-          const nameInput = document.getElementById('onboardName');
-          if (nameInput && oldName) nameInput.value = oldName;
-          if (typeof showToast === 'function') {
-            showToast('لطفاً یک نام کاربری یکتا (حروف انگلیسی/عدد) انتخاب کنید تا پیام‌های شما جدا ثبت شود.', 7000);
-          }
-        }
-      }
-    }, 400);
-  });
-
-  // بازنویسی ثبت نام: ثبت فوری در سرور + جلوگیری از نام کاربری تکراری
-  window.submitOnboarding = async function() {
-    const name = document.getElementById('onboardName').value.trim();
-    const usernameRaw = document.getElementById('onboardUsername').value.trim().toLowerCase();
-
-    if (name.length < 2) { alert('لطفاً نام خود را وارد کنید (حداقل ۲ حرف).'); return; }
-    if (!/^[a-z0-9_]{3,20}$/.test(usernameRaw)) {
-      alert('نام کاربری باید ۳ تا ۲۰ کاراکتر باشد و فقط شامل حروف انگلیسی کوچک، عدد و _ باشد.\nمثال: mohammad');
-      return;
-    }
-
-    try {
-      const res = await fetch(PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'register_user', name, username: usernameRaw, deviceId })
-      });
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        if (String(data.error).includes('username_taken')) {
-          alert('این نام کاربری قبلاً استفاده شده است. لطفاً نام کاربری دیگری انتخاب کنید.');
-        } else {
-          alert('خطا در ثبت‌نام: ' + (data.error || res.status));
-        }
-        return;
-      }
-
-      const profile = { name, username: usernameRaw, createdAt: Date.now() };
-      if (typeof saveProfile === 'function') saveProfile(profile);
-      currentProfile = profile;
-      if (typeof showChat === 'function') showChat();
-      if (typeof showToast === 'function') showToast('ثبت‌نام با موفقیت انجام شد ✅', 2500);
-    } catch (e) {
-      alert('خطا در اتصال به سرور: ' + e.message);
-    }
-  };
-
-  // بازنویسی askAI برای ارسال حتمی نام کاربری یکتا
-  window.askAI = async function(userText) {
-    if (!currentProfile || !currentProfile.username || currentProfile.username === 'ناشناس') {
-      if (typeof showOnboarding === 'function') showOnboarding();
-      throw new Error('لطفاً ابتدا نام کاربری خود را ثبت کنید');
-    }
-
-    const prev = history.slice(-5, -1);
-    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-    const payload = JSON.stringify({
-      text: userText,
-      context: context,
-      name: currentProfile.name || 'دوست من',
-      username: currentProfile.username
-    });
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(PROXY_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        if (data.banned) {
-          const box = document.querySelector('.input-area');
-          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
-          const inp = document.getElementById('inputBox');
-          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
-          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
-        }
-        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
-        if (data.error) throw new Error(data.error);
-      } catch (e) {
-        if (attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }
-        throw e;
-      }
-    }
-    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
-  };
-})();
-</script>
-  <script>
-(function(){
-  const ANN_KEY_V2 = 'mmd_last_ann_v2';
-  let lastShown = localStorage.getItem(ANN_KEY_V2) || '';
-
-  function ensureGlobalModal() {
-    if (document.getElementById('globalAnnModal')) return;
-    const m = document.createElement('div');
-    m.id = 'globalAnnModal';
-    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:10001;align-items:center;justify-content:center;padding:20px;direction:rtl;';
-    m.innerHTML = `<div style="background:#16162e;border:1px solid rgba(245,158,11,.5);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.3);font-family:Vazirmatn,sans-serif;">
-      <div style="font-size:42px;margin-bottom:10px;">📢</div>
-      <h3 style="color:#f59e0b;margin:0 0 12px;font-size:20px;">اطلاعیه مدیریت Mmd Ai</h3>
-      <p id="globalAnnText" style="color:#fff;line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-wrap;"></p>
-      <button id="globalAnnOkBtn" style="width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border:none;padding:13px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">متوجه شدم ✅</button>
-    </div>`;
-    document.body.appendChild(m);
-    document.getElementById('globalAnnOkBtn').onclick = () => { m.style.display = 'none'; };
-    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
-  }
-
-  window.showAnn = function(msg, force = false) {
-    if (!msg || !msg.trim()) return;
-    const clean = msg.trim();
-    if (!force && clean === lastShown) return;
-    lastShown = clean;
-    localStorage.setItem(ANN_KEY_V2, clean);
-    ensureGlobalModal();
-    document.getElementById('globalAnnText').textContent = clean;
-    document.getElementById('globalAnnModal').style.display = 'flex';
-  };
-
-  window.checkAnn = async function(force = false) {
-    try {
-      const r = await fetch(PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_announcement' })
-      });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (d.announcement) window.showAnn(d.announcement, force);
-    } catch(e) {}
-  };
-
-  window.askAI = async function(userText) {
-    if (!currentProfile || !currentProfile.username || currentProfile.username === 'ناشناس') {
-      if (typeof showOnboarding === 'function') showOnboarding();
-      throw new Error('لطفاً ابتدا نام کاربری خود را ثبت کنید');
-    }
-
-    const prev = history.slice(-5, -1);
-    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
-    const payload = JSON.stringify({
-      text: userText,
-      context: context,
-      name: currentProfile.name || 'دوست من',
-      username: currentProfile.username
-    });
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(PROXY_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-
-        if (data.announcement) window.showAnn(data.announcement);
-
-        if (data.banned) {
-          const box = document.querySelector('.input-area');
-          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
-          const inp = document.getElementById('inputBox');
-          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
-          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
-        }
-        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
-        if (data.error) throw new Error(data.error);
-      } catch (e) {
-        if (attempt === 0) { await new Promise(r => setTimeout(r, 1200)); continue; }
-        throw e;
-      }
-    }
-    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
-  };
-
-  window.addEventListener('load', () => {
-    setTimeout(() => window.checkAnn(true), 1000);
-    setInterval(() => window.checkAnn(false), 10000);
-  });
-})();
 </script>
 </body>
 </html>

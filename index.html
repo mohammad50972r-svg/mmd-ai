@@ -749,5 +749,100 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 })();
 </script>
+  <script>
+(function(){
+  const ANN_KEY_V2 = 'mmd_last_ann_v2';
+  let lastShown = localStorage.getItem(ANN_KEY_V2) || '';
+
+  function ensureGlobalModal() {
+    if (document.getElementById('globalAnnModal')) return;
+    const m = document.createElement('div');
+    m.id = 'globalAnnModal';
+    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:10001;align-items:center;justify-content:center;padding:20px;direction:rtl;';
+    m.innerHTML = `<div style="background:#16162e;border:1px solid rgba(245,158,11,.5);border-radius:24px;padding:24px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.3);font-family:Vazirmatn,sans-serif;">
+      <div style="font-size:42px;margin-bottom:10px;">📢</div>
+      <h3 style="color:#f59e0b;margin:0 0 12px;font-size:20px;">اطلاعیه مدیریت Mmd Ai</h3>
+      <p id="globalAnnText" style="color:#fff;line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-wrap;"></p>
+      <button id="globalAnnOkBtn" style="width:100%;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border:none;padding:13px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">متوجه شدم ✅</button>
+    </div>`;
+    document.body.appendChild(m);
+    document.getElementById('globalAnnOkBtn').onclick = () => { m.style.display = 'none'; };
+    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+  }
+
+  window.showAnn = function(msg, force = false) {
+    if (!msg || !msg.trim()) return;
+    const clean = msg.trim();
+    if (!force && clean === lastShown) return;
+    lastShown = clean;
+    localStorage.setItem(ANN_KEY_V2, clean);
+    ensureGlobalModal();
+    document.getElementById('globalAnnText').textContent = clean;
+    document.getElementById('globalAnnModal').style.display = 'flex';
+  };
+
+  window.checkAnn = async function(force = false) {
+    try {
+      const r = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get_announcement' })
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.announcement) window.showAnn(d.announcement, force);
+    } catch(e) {}
+  };
+
+  window.askAI = async function(userText) {
+    if (!currentProfile || !currentProfile.username || currentProfile.username === 'ناشناس') {
+      if (typeof showOnboarding === 'function') showOnboarding();
+      throw new Error('لطفاً ابتدا نام کاربری خود را ثبت کنید');
+    }
+
+    const prev = history.slice(-5, -1);
+    const context = prev.map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content.slice(0, 150)).join('\n');
+    const payload = JSON.stringify({
+      text: userText,
+      context: context,
+      name: currentProfile.name || 'دوست من',
+      username: currentProfile.username
+    });
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data.announcement) window.showAnn(data.announcement);
+
+        if (data.banned) {
+          const box = document.querySelector('.input-area');
+          if (box) { box.style.opacity = '.4'; box.style.pointerEvents = 'none'; }
+          const inp = document.getElementById('inputBox');
+          if (inp) { inp.placeholder = 'حساب شما توسط مدیریت مسدود شده است ⛔'; inp.disabled = true; }
+          return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
+        }
+        if (data.reply && !data.reply.includes('Draft 1')) return data.reply;
+        if (data.error) throw new Error(data.error);
+      } catch (e) {
+        if (attempt === 0) { await new Promise(r => setTimeout(r, 1200)); continue; }
+        throw e;
+      }
+    }
+    return '⚠️ اتصال برقرار نشد. لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.';
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(() => window.checkAnn(true), 1000);
+    setInterval(() => window.checkAnn(false), 10000);
+  });
+})();
+</script>
 </body>
 </html>

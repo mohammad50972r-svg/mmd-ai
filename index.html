@@ -127,7 +127,7 @@ input{font-family:inherit;}
 
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/api2';
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/super-endpoint';
 let deviceId = localStorage.getItem('mmd_device_id');
 if (!deviceId) { deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mmd_device_id', deviceId); }
 
@@ -218,7 +218,9 @@ function addTyping(){
   div.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
   box.appendChild(div); box.scrollTop=box.scrollHeight;
 }
-function removeTyping(){const el=document.getElementById('typingIndicator'); if(el)el.remove();}async function askAI(userText){
+function removeTyping(){const el=document.getElementById('typingIndicator'); if(el)el.remove();}
+
+async function askAI(userText){
   const prev=history.slice(-5,-1);
   const context=prev.map(m=>(m.role==='user'?'کاربر: ':'دستیار: ')+m.content.slice(0,150)).join('\n');
   const payload=JSON.stringify({text:userText,context:context,name:currentProfile?currentProfile.name:'دوست من',username:currentProfile?currentProfile.username:''});

@@ -125,8 +125,7 @@ input{font-family:inherit;}
 
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-// آدرس تابع mmd در Supabase (اگر slug فرق داشت فقط همین خط را عوض کن)
-const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/swift-endpoint';
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/dynamic-function';
 
 let deviceId = localStorage.getItem('mmd_device_id');
 if (!deviceId) {
@@ -230,8 +229,8 @@ async function askAI(userText){
   for(let attempt=0;attempt<2;attempt++){
     try{
       const res=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      const data=await res.json();
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
       if(data.announcement) showAnn(data.announcement);
       if(data.banned){
         const box=document.querySelector('.input-area'); if(box){box.style.opacity='.4';box.style.pointerEvents='none';}
@@ -239,7 +238,7 @@ async function askAI(userText){
         return '⛔ حساب شما توسط مدیریت مسدود شده است و امکان ارسال پیام ندارید.';
       }
       if(data.reply) return data.reply;
-      if(data.error) throw new Error(data.error);
+      throw new Error(data.error||'خطای نامشخص');
     }catch(e){
       if(attempt===0){await new Promise(r=>setTimeout(r,1000));continue;}
       throw e;
@@ -268,7 +267,7 @@ async function sendMessage(){
     speak(reply);
   }catch(err){
     removeTyping();
-    addMessage('ai','⚠️ اتصال برقرار نشد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.');
+    addMessage('ai','⚠️ '+err.message);
   }finally{ isProcessing=false; }
 }
 
@@ -307,12 +306,12 @@ function toggleMic(){
 }
 function stopMic(){isRecording=false;document.getElementById('micBtn').classList.remove('recording');}
 
-let lastAnn=localStorage.getItem('mmd_last_ann_v3')||'';
+let lastAnn=localStorage.getItem('mmd_last_ann_v4')||'';
 function showAnn(msg,force){
   if(!msg||!msg.trim())return;
   const clean=msg.trim();
   if(!force&&clean===lastAnn)return;
-  lastAnn=clean; localStorage.setItem('mmd_last_ann_v3',clean);
+  lastAnn=clean; localStorage.setItem('mmd_last_ann_v4',clean);
   document.getElementById('globalAnnText').textContent=clean;
   document.getElementById('globalAnnModal').style.display='flex';
 }

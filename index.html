@@ -15,12 +15,10 @@ body{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(168,85,247,.3),
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input{font-family:inherit;}
 .hidden{display:none!important;}
-.orb-wrap{position:relative;width:200px;height:200px;margin-bottom:30px;display:flex;align-items:center;justify-content:center;}
-.orb{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e0d0ff 0%,#a855f7 40%,#6d28d9 70%,#1e1b4b 100%);box-shadow:0 0 40px var(--glow),0 0 80px rgba(168,85,247,.4),inset -10px -10px 30px rgba(0,0,0,.5),inset 10px 10px 30px rgba(255,255,255,.15);animation:orbFloat 3s ease-in-out infinite;position:relative;}
-.orb::before{content:'';position:absolute;top:15%;left:20%;width:30%;height:30%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 70%);filter:blur(2px);}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.03)}}
+.orb-wrap{position:relative;width:180px;height:180px;margin-bottom:25px;display:flex;align-items:center;justify-content:center;}
+.orb{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e0d0ff 0%,#a855f7 40%,#6d28d9 70%,#1e1b4b 100%);box-shadow:0 0 40px var(--glow),0 0 80px rgba(168,85,247,.4),inset -10px -10px 30px rgba(0,0,0,.5);animation:orbFloat 3s ease-in-out infinite;}
 .orb-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--primary);opacity:.4;animation:ringPulse 2s ease-in-out infinite;}
-.orb-ring:nth-child(2){animation-delay:.5s;}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.03)}}
 @keyframes ringPulse{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.5);opacity:0}}
 #onboarding{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;text-align:center;}
 #onboarding h1{font-size:38px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,#fff 0%,#d8b4fe 50%,#22d3ee 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
@@ -41,7 +39,7 @@ input{font-family:inherit;}
 .header-info p{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .header-info p::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;animation:pulseDot 2s infinite;flex-shrink:0;}
 @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
-.header-btn{width:38px;height:38px;border-radius:50%;background:rgba(168,85,247,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;text-decoration:none;flex-shrink:0;}
+.header-btn{width:38px;height:38px;border-radius:50%;background:rgba(168,85,247,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
 #messages{flex:1;padding:20px 16px 110px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
 .msg{max-width:82%;padding:12px 16px;border-radius:20px;font-size:15px;line-height:1.8;word-wrap:break-word;animation:msgIn .3s ease;}
 @keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -77,7 +75,7 @@ input{font-family:inherit;}
 <body>
 
 <div id="onboarding">
-  <div class="orb-wrap"><div class="orb-ring"></div><div class="orb-ring"></div><div class="orb"></div></div>
+  <div class="orb-wrap"><div class="orb-ring"></div><div class="orb"></div></div>
   <h1>Mmd Ai</h1>
   <p class="subtitle">دستیار هوشمند فارسی‌زبان شما 🪄</p>
   <div class="onboard-card">
@@ -127,9 +125,14 @@ input{font-family:inherit;}
 
 <script>
 const STORAGE_KEY = 'mmd_ai_profile';
-const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/super-endpoint';
+// آدرس تابع mmd در Supabase (اگر slug فرق داشت فقط همین خط را عوض کن)
+const PROXY_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co/functions/v1/swift-endpoint';
+
 let deviceId = localStorage.getItem('mmd_device_id');
-if (!deviceId) { deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mmd_device_id', deviceId); }
+if (!deviceId) {
+  deviceId = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem('mmd_device_id', deviceId);
+}
 
 let history = [];
 let isProcessing = false;
@@ -238,7 +241,7 @@ async function askAI(userText){
       if(data.reply) return data.reply;
       if(data.error) throw new Error(data.error);
     }catch(e){
-      if(attempt===0){await new Promise(r=>setTimeout(r,900));continue;}
+      if(attempt===0){await new Promise(r=>setTimeout(r,1000));continue;}
       throw e;
     }
   }
@@ -304,12 +307,12 @@ function toggleMic(){
 }
 function stopMic(){isRecording=false;document.getElementById('micBtn').classList.remove('recording');}
 
-let lastAnn=localStorage.getItem('mmd_last_ann_v2')||'';
+let lastAnn=localStorage.getItem('mmd_last_ann_v3')||'';
 function showAnn(msg,force){
   if(!msg||!msg.trim())return;
   const clean=msg.trim();
   if(!force&&clean===lastAnn)return;
-  lastAnn=clean; localStorage.setItem('mmd_last_ann_v2',clean);
+  lastAnn=clean; localStorage.setItem('mmd_last_ann_v3',clean);
   document.getElementById('globalAnnText').textContent=clean;
   document.getElementById('globalAnnModal').style.display='flex';
 }
@@ -330,11 +333,11 @@ window.addEventListener('DOMContentLoaded',()=>{
       if(profile){try{clearProfileStorage();}catch(e){}}
       currentProfile=null;history=[];showOnboarding();
       if(profile&&profile.name){const n=document.getElementById('onboardName');if(n)n.value=profile.name;}
-      if(profile)showToast('لطفاً یک نام کاربری یکتا (حروف انگلیسی/عدد) ثبت کنید تا پیام‌ها جدا ثبت شوند.',6000);
+      if(profile)showToast('لطفاً یک نام کاربری یکتا (حروف انگلیسی/عدد) ثبت کنید.',5000);
     }
   });
-  setTimeout(()=>checkAnn(false),900);
-  setInterval(()=>{ if(!document.getElementById('typingIndicator')) checkAnn(false); },15000);
+  setTimeout(()=>checkAnn(false),1000);
+  setInterval(()=>{ if(!document.getElementById('typingIndicator')) checkAnn(false); },18000);
   fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ping:true})}).catch(()=>{});
 });
 </script>

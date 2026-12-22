@@ -776,5 +776,45 @@ window.addEventListener('DOMContentLoaded', async () => {
   showScreen('screen-phone');
 });
 </script>
+  <script>
+(function(){
+  let lastShown = localStorage.getItem('fq_last_broadcast') || '';
+
+  function ensureModal(){
+    if (document.getElementById('fqBroadcastModal')) return;
+    const m = document.createElement('div');
+    m.id = 'fqBroadcastModal';
+    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);z-index:99999;align-items:center;justify-content:center;padding:20px;direction:rtl;';
+    m.innerHTML = `<div style="background:linear-gradient(135deg,#141a20,#1a252f);border:1.5px solid #f59e0b;border-radius:24px;padding:26px 22px;width:100%;max-width:400px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,.4);font-family:Vazirmatn,sans-serif;">
+      <div style="font-size:52px;margin-bottom:10px;">📢</div>
+      <h3 style="color:#f59e0b;margin:0 0 16px;font-size:20px;font-weight:900;">اطلاعیه مدیریت</h3>
+      <p id="fqBroadcastText" style="color:#e8f5ee;line-height:1.9;font-size:15px;margin:0 0 22px;white-space:pre-wrap;text-align:right;background:rgba(255,255,255,.05);padding:14px;border-radius:12px;"></p>
+      <button id="fqBroadcastOk" style="width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:14px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;">متوجه شدم ✅</button>
+    </div>`;
+    document.body.appendChild(m);
+    document.getElementById('fqBroadcastOk').onclick = () => { m.style.display = 'none'; };
+    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+  }
+
+  async function checkBroadcast(){
+    try {
+      const { data } = await sb.from('fq_broadcast').select('*').eq('active', true).order('created_at', { ascending: false }).limit(1);
+      if (!data || data.length === 0) return;
+      const b = data[0];
+      if (String(b.id) === lastShown) return;
+      lastShown = String(b.id);
+      localStorage.setItem('fq_last_broadcast', lastShown);
+      ensureModal();
+      document.getElementById('fqBroadcastText').textContent = b.message;
+      document.getElementById('fqBroadcastModal').style.display = 'flex';
+    } catch(e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(checkBroadcast, 1500);
+    setInterval(checkBroadcast, 30000);
+  });
+})();
+</script>
 </body>
 </html>

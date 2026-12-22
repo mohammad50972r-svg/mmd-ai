@@ -4,120 +4,370 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>پنل مدیریت فوتبال کوین</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0a0f14;--card:#141a20;--border:rgba(16,185,129,.3);--green:#10b981;--gold:#f59e0b;--text:#e8f5ee;--text2:#94a3b8;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;padding:16px;}
-.container{max-width:600px;margin:0 auto;}
-h1{font-size:22px;font-weight:900;margin-bottom:16px;background:linear-gradient(135deg,#fff,var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;}
-.stat{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;}
-.stat:last-child{border-bottom:none;}
-.stat .name{font-weight:700;}
-.stat .coins{color:var(--gold);font-weight:800;}
-.badge{display:inline-block;padding:3px 8px;border-radius:100px;font-size:11px;font-weight:700;margin-right:6px;}
-.badge.support{background:rgba(16,185,129,.2);color:#4ade80;border:1px solid rgba(16,185,129,.4);}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;}
-.btn{background:rgba(16,185,129,.15);border:1px solid var(--border);color:#4ade80;}
-.btn-gold{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:var(--gold);}
-h3{font-size:15px;margin-bottom:10px;color:var(--text2);font-weight:700;}
+:root{--bg:#0a0f14;--bg2:#0f1720;--card:rgba(20,32,42,.75);--border:rgba(16,185,129,.25);--green:#10b981;--green2:#34d399;--gold:#f59e0b;--gold2:#fbbf24;--red:#ef4444;--text:#e8f5ee;--text2:#94a3b8;--glow:rgba(16,185,129,.4);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Vazirmatn',sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(16,185,129,.2),transparent 60%),radial-gradient(ellipse 60% 40% at 10% 110%,rgba(34,211,238,.1),transparent 55%),linear-gradient(180deg,#0a0f14 0%,#0f1720 100%);background-attachment:fixed;color:var(--text);min-height:100vh;direction:rtl;padding-bottom:60px;}
+
+.top-header{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(245,158,11,.1));border-bottom:1px solid var(--border);backdrop-filter:blur(20px);padding:18px 18px;position:sticky;top:0;z-index:50;}
+.top-header-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.top-header h1{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;}
+.top-header h1 span{background:linear-gradient(135deg,#fff,var(--green2),var(--gold2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.refresh-btn{width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text);flex-shrink:0;transition:transform .3s;}
+.refresh-btn:active{transform:scale(.9) rotate(180deg);}
+
+.container{max-width:640px;margin:0 auto;padding:18px 14px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;position:relative;overflow:hidden;backdrop-filter:blur(20px);}
+.stat-card::before{content:'';position:absolute;top:-30%;right:-30%;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.25),transparent 70%);}
+.stat-card.gold::before{background:radial-gradient(circle,rgba(245,158,11,.25),transparent 70%);}
+.stat-card.red::before{background:radial-gradient(circle,rgba(239,68,68,.25),transparent 70%);}
+.stat-card .icon{font-size:24px;margin-bottom:8px;position:relative;}
+.stat-card .num{font-size:26px;font-weight:900;color:var(--green2);line-height:1;position:relative;}
+.stat-card.gold .num{color:var(--gold2);}
+.stat-card.red .num{color:#f87171;}
+.stat-card .label{font-size:11px;color:var(--text2);margin-top:4px;font-weight:600;position:relative;}
+
+.tabs{display:flex;gap:6px;padding:6px;background:rgba(255,255,255,.03);border-radius:100px;margin-bottom:18px;border:1px solid rgba(255,255,255,.06);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;padding:11px 10px;border-radius:100px;font-size:12px;font-weight:700;color:var(--text2);text-align:center;transition:all .3s;cursor:pointer;border:none;background:none;font-family:inherit;white-space:nowrap;min-width:75px;}
+.tab.active{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 6px 20px var(--glow);}
+
+.section{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px;backdrop-filter:blur(20px);}
+.section-title{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--text);}
+.section-title .count{background:rgba(16,185,129,.15);color:var(--green2);font-size:10px;padding:2px 8px;border-radius:100px;font-weight:700;}
+
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.user-row:last-child{border-bottom:none;}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--gold));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-info .name{font-weight:800;font-size:13px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-info .phone{font-size:11px;color:var(--text2);direction:ltr;text-align:right;}
+.user-coins{display:flex;align-items:center;gap:4px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);padding:5px 10px;border-radius:100px;font-size:12px;font-weight:800;color:var(--gold2);flex-shrink:0;}
+
+.support-row{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:14px;margin-bottom:8px;}
+.support-row .user-avatar{width:36px;height:36px;font-size:14px;}
+.support-badge{font-size:10px;padding:2px 7px;border-radius:100px;background:rgba(16,185,129,.2);color:var(--green2);font-weight:700;border:1px solid rgba(16,185,129,.4);margin-right:6px;}
+
+textarea{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:14px;padding:14px;color:var(--text);font-family:inherit;font-size:14px;min-height:110px;outline:none;line-height:1.7;resize:vertical;transition:all .2s;}
+textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.15);}
+textarea::placeholder{color:var(--text2);opacity:.6;}
+.hint{font-size:11px;color:var(--text2);margin:8px 0 12px;line-height:1.6;}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;border:none;font-family:inherit;transition:transform .15s;}
+.btn:active{transform:scale(.97);}
+.btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 6px 20px var(--glow);}
+.btn-red{background:rgba(239,68,68,.15);color:#f87171;border:1.5px solid rgba(239,68,68,.4);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#fff;box-shadow:0 6px 20px rgba(245,158,11,.4);}
+
+.active-broadcast{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.05));border:1.5px dashed var(--gold2);border-radius:14px;padding:14px;margin-top:14px;}
+.active-broadcast .label{font-size:11px;color:var(--gold2);font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.active-broadcast .msg{font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-wrap:break-word;}
+
+.history-item{padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;margin-bottom:8px;}
+.history-item .msg{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:6px;white-space:pre-wrap;word-wrap:break-word;}
+.history-item .meta{font-size:10px;color:var(--text2);}
+.history-item .meta .active-tag{color:#34d399;font-weight:700;}
+
+.empty{text-align:center;color:var(--text2);padding:30px 20px;font-size:13px;}
+.empty .ico{font-size:36px;margin-bottom:8px;opacity:.5;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,var(--green),#059669);color:#fff;padding:12px 24px;border-radius:100px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 8px 25px var(--glow);opacity:0;transition:all .4s;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.error{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 8px 25px rgba(239,68,68,.5);}
+
+.skeleton{height:60px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.08),rgba(255,255,255,.03));background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:14px;margin-bottom:8px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hidden{display:none!important;}
 </style>
 </head>
 <body>
+
+<header class="top-header">
+  <div class="top-header-inner">
+    <h1>⚽ <span>پنل مدیریت فوتبال کوین</span></h1>
+    <button class="refresh-btn" onclick="loadAll()" title="بروزرسانی">🔄</button>
+  </div>
+</header>
+
 <div class="container">
-  <h1>🛡️ پنل مدیریت فوتبال کوین</h1>
-  <div class="card">
-    <h3>📊 آمار کلی</h3>
-    <div id="statsBox">در حال بارگذاری...</div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="icon">👥</div>
+      <div class="num" id="statUsers">-</div>
+      <div class="label">تعداد کاربران</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="icon">🪙</div>
+      <div class="num" id="statCoins">-</div>
+      <div class="label">مجموع سکه‌ها</div>
+    </div>
+    <div class="stat-card red">
+      <div class="icon">🎧</div>
+      <div class="num" id="statSupport">-</div>
+      <div class="label">درخواست پشتیبانی</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">🎮</div>
+      <div class="num" id="statGames">-</div>
+      <div class="label">تعداد بازی‌ها</div>
+    </div>
   </div>
-  <div class="card">
-    <h3>🎧 درخواست‌های پشتیبانی</h3>
-    <div id="supportBox">در حال بارگذاری...</div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="users" onclick="switchTab('users')">👥 کاربران</button>
+    <button class="tab" data-tab="support" onclick="switchTab('support')">🎧 پشتیبانی</button>
+    <button class="tab" data-tab="broadcast" onclick="switchTab('broadcast')">📢 پیام سرتاسری</button>
+    <button class="tab" data-tab="lottery" onclick="switchTab('lottery')">🎰 قرعه‌کشی</button>
   </div>
-  <div class="card">
-    <h3>👥 لیست کاربران</h3>
-    <div id="usersBox">در حال بارگذاری...</div>
+
+  <div id="tab-users" class="tab-content">
+    <div class="section">
+      <div class="section-title">👥 لیست کاربران <span class="count" id="usersCount">0</span></div>
+      <div id="usersList"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
   </div>
-  <div class="card">
-    <h3>🎰 قرعه‌کشی ماهانه</h3>
-    <div id="lotteryBox">در حال بارگذاری...</div>
-    <button class="btn-gold" style="margin-top:10px;" onclick="drawLottery()">🎲 انجام قرعه‌کشی</button>
+
+  <div id="tab-support" class="tab-content hidden">
+    <div class="section">
+      <div class="section-title">🎧 درخواست‌های پشتیبانی <span class="count" id="supportCount">0</span></div>
+      <div id="supportList"><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
   </div>
+
+  <div id="tab-broadcast" class="tab-content hidden">
+    <div class="section">
+      <div class="section-title">📢 ارسال پیام سرتاسری</div>
+      <textarea id="broadcastInput" placeholder="پیام خود را بنویسید..."></textarea>
+      <div class="hint">💡 این پیام به صورت خودکار برای همه کاربران (هنگام باز کردن برنامه) نمایش داده می‌شود</div>
+      <button class="btn btn-green" onclick="sendBroadcast()">🚀 ارسال به همه کاربران</button>
+      <div id="activeBroadcastBox"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">📜 تاریخچه پیام‌ها</div>
+      <div id="broadcastHistory"><div class="empty"><div class="ico">📭</div>هنوز پیامی ارسال نشده</div></div>
+    </div>
+  </div>
+
+  <div id="tab-lottery" class="tab-content hidden">
+    <div class="section">
+      <div class="section-title">🎰 قرعه‌کشی ماهانه</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px;">
+        با زدن دکمه زیر، یک برنده تصادفی از بین کاربرانی که سکه دارند انتخاب می‌شود.
+      </p>
+      <button class="btn btn-gold" onclick="drawLottery()">🎲 انجام قرعه‌کشی</button>
+    </div>
+    <div class="section">
+      <div class="section-title">🏅 برندگان قبلی</div>
+      <div id="lotteryList"><div class="empty"><div class="ico">🏆</div>هنوز قرعه‌کشی انجام نشده</div></div>
+    </div>
+  </div>
+
 </div>
+
+<div id="toast" class="toast"></div>
 
 <script>
 const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jaSjCePx_B9fTyr-ZbQ_Ag_NxuqLQJC';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let allUsers = [];
+let allGames = [];
+let broadcastHistory = [];
+
 function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('hidden', c.id !== 'tab-' + name));
+}
+
 async function loadAll() {
-  const { data: users } = await sb.from('fq_users').select('*').order('coins', { ascending: false });
-  const usersList = users || [];
-  const totalUsers = usersList.length;
-  const totalCoins = usersList.reduce((s, u) => s + (u.coins || 0), 0);
-  const supportUsers = usersList.filter(u => u.support_requested);
+  try {
+    const { data: users, error: ue } = await sb.from('fq_users').select('*').order('coins', { ascending: false });
+    if (ue) throw ue;
+    allUsers = users || [];
 
-  document.getElementById('statsBox').innerHTML = `
-    <div class="stat"><span class="name">تعداد کاربران</span><span class="coins">${totalUsers}</span></div>
-    <div class="stat"><span class="name">مجموع سکه‌ها</span><span class="coins">🪙 ${totalCoins}</span></div>
-    <div class="stat"><span class="name">درخواست‌های پشتیبانی</span><span class="coins">${supportUsers.length}</span></div>
-  `;
+    const { data: games } = await sb.from('fq_games').select('*');
+    allGames = games || [];
 
-  document.getElementById('supportBox').innerHTML = supportUsers.length === 0
-    ? '<p style="color:var(--text2);font-size:13px;">هیچ درخواست پشتیبانی فعال نیست</p>'
-    : supportUsers.map(u => `
-        <div class="stat">
-          <div>
-            <span class="badge support">پشتیبانی</span>
-            <span class="name">${esc(u.name || 'بی‌نام')}</span>
-          </div>
-          <span style="direction:ltr;font-size:12px;color:var(--text2);">${esc(u.phone)}</span>
-        </div>
-      `).join('');
+    document.getElementById('statUsers').textContent = allUsers.length;
+    document.getElementById('statCoins').textContent = allUsers.reduce((s, u) => s + (u.coins || 0), 0);
+    document.getElementById('statSupport').textContent = allUsers.filter(u => u.support_requested).length;
+    document.getElementById('statGames').textContent = allGames.length;
 
-  document.getElementById('usersBox').innerHTML = usersList.length === 0
-    ? '<p style="color:var(--text2);font-size:13px;">هنوز کاربری ثبت‌نام نکرده</p>'
-    : usersList.map((u, i) => `
-        <div class="stat">
-          <span class="name">${i + 1}. ${esc(u.name || 'بی‌نام')} <span style="color:var(--text2);font-size:11px;direction:ltr;">${esc(u.phone)}</span></span>
-          <span class="coins">🪙 ${u.coins || 0}</span>
-        </div>
-      `).join('');
+    renderUsers();
+    renderSupport();
+    await loadBroadcast();
+    await loadLottery();
+  } catch(e) {
+    showToast('خطا: ' + e.message, true);
+  }
+}
 
-  await loadLottery();
+function renderUsers() {
+  const box = document.getElementById('usersList');
+  document.getElementById('usersCount').textContent = allUsers.length;
+  if (allUsers.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="ico">👤</div>هنوز کاربری ثبت‌نام نکرده</div>';
+    return;
+  }
+  box.innerHTML = allUsers.map(u => `
+    <div class="user-row">
+      <div class="user-avatar">${esc((u.name || '?').charAt(0).toUpperCase())}</div>
+      <div class="user-info">
+        <div class="name">${esc(u.name || 'بی‌نام')}</div>
+        <div class="phone">${esc(u.phone)}</div>
+      </div>
+      <div class="user-coins">🪙 ${u.coins || 0}</div>
+    </div>
+  `).join('');
+}
+
+function renderSupport() {
+  const box = document.getElementById('supportList');
+  const list = allUsers.filter(u => u.support_requested);
+  document.getElementById('supportCount').textContent = list.length;
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="ico">🎧</div>هیچ درخواست پشتیبانی فعال نیست</div>';
+    return;
+  }
+  box.innerHTML = list.map(u => `
+    <div class="support-row">
+      <div class="user-avatar">${esc((u.name || '?').charAt(0).toUpperCase())}</div>
+      <div class="user-info">
+        <div class="name">${esc(u.name || 'بی‌نام')} <span class="support-badge">نیاز به کمک</span></div>
+        <div class="phone">${esc(u.phone)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadBroadcast() {
+  try {
+    const { data } = await sb.from('fq_broadcast').select('*').order('created_at', { ascending: false }).limit(20);
+    broadcastHistory = data || [];
+    renderBroadcast();
+  } catch(e) {
+    broadcastHistory = [];
+    renderBroadcast();
+  }
+}
+
+function renderBroadcast() {
+  const activeBox = document.getElementById('activeBroadcastBox');
+  const active = broadcastHistory.find(b => b.active);
+  if (active) {
+    activeBox.innerHTML = `
+      <div class="active-broadcast">
+        <div class="label">🟢 پیام فعال فعلی</div>
+        <div class="msg">${esc(active.message)}</div>
+        <button class="btn btn-red" style="margin-top:12px;" onclick="deactivateBroadcast(${active.id})">🗑 حذف پیام فعال</button>
+      </div>
+    `;
+  } else {
+    activeBox.innerHTML = '';
+  }
+
+  const historyBox = document.getElementById('broadcastHistory');
+  if (broadcastHistory.length === 0) {
+    historyBox.innerHTML = '<div class="empty"><div class="ico">📭</div>هنوز پیامی ارسال نشده</div>';
+    return;
+  }
+  historyBox.innerHTML = broadcastHistory.map(b => {
+    const d = b.created_at ? new Date(b.created_at).toLocaleString('fa-IR') : '';
+    return `
+      <div class="history-item">
+        <div class="msg">${esc(b.message)}</div>
+        <div class="meta">${d}${b.active ? ' • <span class="active-tag">فعال</span>' : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function sendBroadcast() {
+  const input = document.getElementById('broadcastInput');
+  const msg = input.value.trim();
+  if (!msg) return showToast('پیام را بنویس', true);
+
+  try {
+    await sb.from('fq_broadcast').update({ active: false }).eq('active', true);
+    const { error } = await sb.from('fq_broadcast').insert({ message: msg, active: true });
+    if (error) throw error;
+    input.value = '';
+    showToast('📢 پیام برای همه کاربران ارسال شد!');
+    await loadBroadcast();
+  } catch(e) {
+    showToast('خطا: ' + e.message, true);
+  }
+}
+
+async function deactivateBroadcast(id) {
+  if (!confirm('این پیام فعال حذف بشه؟')) return;
+  try {
+    const { error } = await sb.from('fq_broadcast').update({ active: false }).eq('id', id);
+    if (error) throw error;
+    showToast('پیام فعال حذف شد');
+    await loadBroadcast();
+  } catch(e) {
+    showToast('خطا: ' + e.message, true);
+  }
 }
 
 async function loadLottery() {
-  const { data: winners } = await sb.from('fq_lottery').select('*').order('drawn_at', { ascending: false }).limit(5);
-  document.getElementById('lotteryBox').innerHTML = (!winners || winners.length === 0)
-    ? '<p style="color:var(--text2);font-size:13px;">هنوز قرعه‌کشی انجام نشده</p>'
-    : winners.map(w => `
-        <div class="stat">
-          <span class="name">${esc(w.winner_name || 'بی‌نام')} <span style="color:var(--text2);font-size:11px;">${w.month}</span></span>
-          <span class="coins">🪙 ${w.winner_coins || 0}</span>
+  try {
+    const { data } = await sb.from('fq_lottery').select('*').order('drawn_at', { ascending: false }).limit(10);
+    const list = data || [];
+    const box = document.getElementById('lotteryList');
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty"><div class="ico">🏆</div>هنوز قرعه‌کشی انجام نشده</div>';
+      return;
+    }
+    box.innerHTML = list.map(w => `
+      <div class="user-row">
+        <div class="user-avatar">🏆</div>
+        <div class="user-info">
+          <div class="name">${esc(w.winner_name || 'بی‌نام')}</div>
+          <div class="phone">${w.month}</div>
         </div>
-      `).join('');
+        <div class="user-coins">🪙 ${w.winner_coins || 0}</div>
+      </div>
+    `).join('');
+  } catch(e) {}
 }
 
 async function drawLottery() {
-  if (!confirm('قرعه‌کشی انجام بشه؟ یک برنده رندوم از بین کاربران با سکه > 0 انتخاب میشه.')) return;
-  const { data: users } = await sb.from('fq_users').select('*').gt('coins', 0);
-  if (!users || users.length === 0) { alert('هیچ کاربری با سکه وجود ندارد'); return; }
-  const winner = users[Math.floor(Math.random() * users.length)];
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  await sb.from('fq_lottery').insert({
-    month,
-    winner_phone: winner.phone,
-    winner_name: winner.name,
-    winner_coins: winner.coins
-  });
-  alert(`🎉 برنده قرعه‌کشی این ماه: ${winner.name} با ${winner.coins} سکه!`);
-  await loadLottery();
+  if (!confirm('قرعه‌کشی انجام بشه؟')) return;
+  try {
+    const { data: users } = await sb.from('fq_users').select('*').gt('coins', 0);
+    if (!users || users.length === 0) return showToast('هیچ کاربری سکه ندارد', true);
+    const winner = users[Math.floor(Math.random() * users.length)];
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const { error } = await sb.from('fq_lottery').insert({
+      month,
+      winner_phone: winner.phone,
+      winner_name: winner.name,
+      winner_coins: winner.coins
+    });
+    if (error) throw error;
+    showToast(`🎉 برنده: ${winner.name} با ${winner.coins} سکه!`);
+    await loadLottery();
+  } catch(e) {
+    showToast('خطا: ' + e.message, true);
+  }
 }
 
 window.addEventListener('DOMContentLoaded', loadAll);

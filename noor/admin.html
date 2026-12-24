@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت نور</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0a0f1a;--card:rgba(20,30,48,.75);--card2:rgba(28,42,66,.85);--border:rgba(16,185,129,.25);--border-gold:rgba(245,158,11,.35);--emerald:#10b981;--emerald2:#34d399;--gold:#f59e0b;--gold2:#fbbf24;--red:#ef4444;--text:#e8f5ee;--text2:#94a3b8;--glow:rgba(16,185,129,.4);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Vazirmatn',sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(16,185,129,.2),transparent 60%),radial-gradient(ellipse 60% 40% at 10% 110%,rgba(245,158,11,.1),transparent 55%),linear-gradient(180deg,#0a0f1a 0%,#0f1626 100%);background-attachment:fixed;color:var(--text);min-height:100vh;direction:rtl;padding-bottom:60px;}
+.top-header{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(245,158,11,.1));border-bottom:1px solid var(--border);backdrop-filter:blur(20px);padding:18px;position:sticky;top:0;z-index:50;}
+.top-header-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.top-header h1{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;}
+.top-header h1 span{background:linear-gradient(135deg,#fff,var(--emerald2),var(--gold2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.refresh-btn{width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text);flex-shrink:0;transition:transform .3s;}
+.refresh-btn:active{transform:scale(.9) rotate(180deg);}
+.container{max-width:640px;margin:0 auto;padding:18px 14px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;position:relative;overflow:hidden;backdrop-filter:blur(20px);}
+.stat-card::before{content:'';position:absolute;top:-30%;right:-30%;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.25),transparent 70%);}
+.stat-card.gold::before{background:radial-gradient(circle,rgba(245,158,11,.25),transparent 70%);}
+.stat-card.red::before{background:radial-gradient(circle,rgba(239,68,68,.25),transparent 70%);}
+.stat-card .icon{font-size:24px;margin-bottom:8px;position:relative;}
+.stat-card .num{font-size:26px;font-weight:900;color:var(--emerald2);line-height:1;position:relative;}
+.stat-card.gold .num{color:var(--gold2);}
+.stat-card.red .num{color:#f87171;}
+.stat-card .label{font-size:11px;color:var(--text2);margin-top:4px;font-weight:600;position:relative;}
+.tabs{display:flex;gap:6px;padding:6px;background:rgba(255,255,255,.03);border-radius:100px;margin-bottom:18px;border:1px solid rgba(255,255,255,.06);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;padding:11px 10px;border-radius:100px;font-size:12px;font-weight:700;color:var(--text2);text-align:center;transition:all .3s;cursor:pointer;border:none;background:none;font-family:inherit;white-space:nowrap;min-width:75px;}
+.tab.active{background:linear-gradient(135deg,var(--emerald),#059669);color:#fff;box-shadow:0 6px 20px var(--glow);}
+.section{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px;backdrop-filter:blur(20px);}
+.section-title{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--text);}
+.section-title .count{background:rgba(16,185,129,.15);color:var(--emerald2);font-size:10px;padding:2px 8px;border-radius:100px;font-weight:700;}
+.user-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.user-row:last-child{border-bottom:none;}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--emerald),var(--gold));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-info .name{font-weight:800;font-size:13px;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.user-info .username{font-size:11px;color:var(--text2);direction:ltr;text-align:right;}
+.user-info .stats{font-size:11px;color:var(--text2);margin-top:3px;}
+.user-dhikr{display:flex;align-items:center;gap:4px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);padding:5px 10px;border-radius:100px;font-size:12px;font-weight:800;color:var(--gold2);flex-shrink:0;}
+.badge{font-size:10px;padding:2px 7px;border-radius:100px;font-weight:700;}
+.badge.ban{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);}
+.badge.support{background:rgba(16,185,129,.2);color:var(--emerald2);border:1px solid rgba(16,185,129,.4);}
+.ban-btn{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171;padding:6px 12px;border-radius:100px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.ban-btn.unban{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);color:var(--emerald2);}
+textarea{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:14px;padding:14px;color:var(--text);font-family:inherit;font-size:14px;min-height:110px;outline:none;line-height:1.7;resize:vertical;}
+textarea:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,.15);}
+.hint{font-size:11px;color:var(--text2);margin:8px 0 12px;line-height:1.6;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;border:none;font-family:inherit;transition:transform .15s;}
+.btn:active{transform:scale(.97);}
+.btn-green{background:linear-gradient(135deg,var(--emerald),#059669);color:#fff;box-shadow:0 6px 20px var(--glow);}
+.btn-red{background:rgba(239,68,68,.15);color:#f87171;border:1.5px solid rgba(239,68,68,.4);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#fff;box-shadow:0 6px 20px rgba(245,158,11,.4);}
+.active-broadcast{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.05));border:1.5px dashed var(--gold2);border-radius:14px;padding:14px;margin-top:14px;}
+.active-broadcast .label{font-size:11px;color:var(--gold2);font-weight:700;margin-bottom:6px;}
+.active-broadcast .msg{font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-wrap:break-word;}
+.history-item{padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;margin-bottom:8px;}
+.history-item .msg{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:6px;white-space:pre-wrap;}
+.history-item .meta{font-size:10px;color:var(--text2);}
+.history-item .meta .active-tag{color:var(--emerald2);font-weight:700;}
+.empty{text-align:center;color:var(--text2);padding:30px 20px;font-size:13px;}
+.empty .ico{font-size:36px;margin-bottom:8px;opacity:.5;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,var(--emerald),#059669);color:#fff;padding:12px 24px;border-radius:100px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 8px 25px var(--glow);opacity:0;transition:all .4s;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.error{background:linear-gradient(135deg,#ef4444,#dc2626);}
+.skeleton{height:60px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.08),rgba(255,255,255,.03));background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:14px;margin-bottom:8px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hidden{display:none!important;}
+.search-box{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;color:var(--text);font-size:13px;outline:none;margin-bottom:12px;}
+.search-box:focus{border-color:var(--emerald);}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="top-header-inner">
+    <h1>🕌 <span>پنل مدیریت نور</span></h1>
+    <button class="refresh-btn" onclick="loadAll()" title="بروزرسانی">🔄</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="icon">👥</div>
+      <div class="num" id="statUsers">-</div>
+      <div class="label">تعداد کاربران</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="icon">📿</div>
+      <div class="num" id="statDhikr">-</div>
+      <div class="label">مجموع ذکرها</div>
+    </div>
+    <div class="stat-card red">
+      <div class="icon">🎧</div>
+      <div class="num" id="statSupport">-</div>
+      <div class="label">درخواست پشتیبانی</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">🔥</div>
+      <div class="num" id="statActive">-</div>
+      <div class="label">فعال امروز</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="users" onclick="switchTab('users')">👥 کاربران</button>
+    <button class="tab" data-tab="support" onclick="switchTab('support')">🎧 پشتیبانی</button>
+    <button class="tab" data-tab="broadcast" onclick="switchTab('broadcast')">📢 پیام سرتاسری</button>
+  </div>
+
+  <div id="tab-users" class="tab-content">
+    <div class="section">
+      <div class="section-title">👥 لیست کاربران <span class="count" id="usersCount">0</span></div>
+      <input class="search-box" id="searchUser" placeholder="🔍 جستجوی نام یا نام کاربری..." oninput="renderUsers()">
+      <div id="usersList"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </div>
+
+  <div id="tab-support" class="tab-content hidden">
+    <div class="section">
+      <div class="section-title">🎧 درخواست‌های پشتیبانی <span class="count" id="supportCount">0</span></div>
+      <div id="supportList"><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </div>
+
+  <div id="tab-broadcast" class="tab-content hidden">
+    <div class="section">
+      <div class="section-title">📢 ارسال پیام سرتاسری</div>
+      <textarea id="broadcastInput" placeholder="پیام خود را بنویسید..."></textarea>
+      <div class="hint">💡 این پیام به صورت خودکار برای همه کاربران هنگام باز کردن برنامه نمایش داده می‌شود</div>
+      <button class="btn btn-green" onclick="sendBroadcast()">🚀 ارسال به همه کاربران</button>
+      <div id="activeBroadcastBox"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">📜 تاریخچه پیام‌ها</div>
+      <div id="broadcastHistory"><div class="empty"><div class="ico">📭</div>هنوز پیامی ارسال نشده</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_jaSjCePx_B9fTyr-ZbQ_Ag_NxuqLQJC';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let allUsers = [];
+let broadcastHistory = [];
+
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function faNum(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('hidden', c.id !== 'tab-' + name));
+}
+
+async function loadAll() {
+  try {
+    const { data: users, error } = await sb.from('noor_users').select('*').order('last_seen', { ascending: false });
+    if (error) throw error;
+    allUsers = users || [];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const activeToday = allUsers.filter(u => u.last_seen && u.last_seen.startsWith(todayKey)).length;
+
+    document.getElementById('statUsers').textContent = faNum(allUsers.length);
+    document.getElementById('statDhikr').textContent = faNum(allUsers.reduce((s, u) => s + (u.dhikr_total || 0), 0));
+    document.getElementById('statSupport').textContent = faNum(allUsers.filter(u => u.support_requested).length);
+    document.getElementById('statActive').textContent = faNum(activeToday);
+
+    renderUsers();
+    renderSupport();
+    await loadBroadcast();
+  } catch(e) {
+    showToast('خطا: ' + e.message, true);
+  }
+}
+
+function renderUsers() {
+  const q = (document.getElementById('searchUser').value || '').trim().toLowerCase();
+  const list = allUsers.filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q));
+  const box = document.getElementById('usersList');
+  document.getElementById('usersCount').textContent = faNum(list.length);
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="ico">👤</div>هیچ کاربری یافت نشد</div>';
+    return;
+  }
+  box.innerHTML = list.map(u => {
+    const last = u.last_seen ? new Date(u.last_seen).toLocaleString('fa-IR') : 'نامشخص';
+    const badges = [];
+    if (u.is_banned) badges.push('<span class="badge ban">مسدود</span>');
+    if (u.support_requested) badges.push('<span class="badge support">نیاز به کمک</span>');
+    return `
+      <div class="user-row">
+        <div class="user-avatar">${esc((u.name || '?').charAt(0).toUpperCase())}</div>
+        <div class="user-info">
+          <div class="name">${esc(u.name || 'بی‌نام')} ${badges.join('')}</div>
+          <div class="username">@${esc(u.username)}</div>
+          <div class="stats">امروز: ${faNum(u.dhikr_today||0)} • کل: ${faNum(u.dhikr_total||0)} • ${last}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+          <button class="ban-btn ${u.is_banned ? 'unban' : ''}" onclick="toggleBan('${esc(u.username)}', ${!u.is_banned})">${u.is_banned ? '✅ رفع' : '⛔ مسدود'}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderSupport() {
+  const box = document.getElementById('supportList');
+  const list = allUsers.filter(u => u.support_requested);
+  document.getElementById('supportCount').textContent = faNum(list.length);
+  if (list.length === 0) {
+    box.innerHTML = '<div class="empty"><div class="ico">🎧</div>هیچ درخواست پشتیبانی فعال نیست</div>';
+    return;
+  }
+  box.innerHTML = list.map(u => {
+    const last = u.last_seen ? new Date(u.last_seen).toLocaleString('fa-IR') : 'نامشخص';
+    return `
+      <div class="user-row">
+        <div class="user-avatar">${esc((u.name || '?').charAt(0).toUpperCase())}</div>
+        <div class="user-info">
+          <div class="name">${esc(u.name || 'بی‌نام')} <span class="badge support">نیاز به کمک</span></div>
+          <div class="username">@${esc(u.username)}</div>
+          <div class="stats">کل ذکر: ${faNum(u.dhikr_total||0)} • ${last}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function toggleBan(username, banned) {
+  try {
+    const { error } = await sb.from('noor_users').update({ is_banned: banned }).eq('username', username);
+    if (error) throw error;
+    showToast(banned ? 'کاربر مسدود شد ⛔' : 'رفع مسدودی شد ✅');
+    await loadAll();
+  } catch(e) { showToast('خطا: ' + e.message, true); }
+}
+
+async function loadBroadcast() {
+  try {
+    const { data } = await sb.from('noor_broadcast').select('*').order('created_at', { ascending: false }).limit(20);
+    broadcastHistory = data || [];
+    renderBroadcast();
+  } catch(e) { broadcastHistory = []; renderBroadcast(); }
+}
+
+function renderBroadcast() {
+  const activeBox = document.getElementById('activeBroadcastBox');
+  const active = broadcastHistory.find(b => b.active);
+  if (active) {
+    activeBox.innerHTML = `
+      <div class="active-broadcast">
+        <div class="label">🟢 پیام فعال فعلی</div>
+        <div class="msg">${esc(active.message)}</div>
+        <button class="btn btn-red" style="margin-top:12px;" onclick="deactivateBroadcast(${active.id})">🗑 حذف پیام فعال</button>
+      </div>`;
+  } else { activeBox.innerHTML = ''; }
+
+  const historyBox = document.getElementById('broadcastHistory');
+  if (broadcastHistory.length === 0) {
+    historyBox.innerHTML = '<div class="empty"><div class="ico">📭</div>هنوز پیامی ارسال نشده</div>';
+    return;
+  }
+  historyBox.innerHTML = broadcastHistory.map(b => {
+    const d = b.created_at ? new Date(b.created_at).toLocaleString('fa-IR') : '';
+    return `<div class="history-item">
+      <div class="msg">${esc(b.message)}</div>
+      <div class="meta">${d}${b.active ? ' • <span class="active-tag">فعال</span>' : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+async function sendBroadcast() {
+  const input = document.getElementById('broadcastInput');
+  const msg = input.value.trim();
+  if (!msg) return showToast('پیام را بنویس', true);
+  try {
+    await sb.from('noor_broadcast').update({ active: false }).eq('active', true);
+    const { error } = await sb.from('noor_broadcast').insert({ message: msg, active: true });
+    if (error) throw error;
+    input.value = '';
+    showToast('📢 پیام ارسال شد!');
+    await loadBroadcast();
+  } catch(e) { showToast('خطا: ' + e.message, true); }
+}
+
+async function deactivateBroadcast(id) {
+  if (!confirm('این پیام فعال حذف بشه؟')) return;
+  try {
+    const { error } = await sb.from('noor_broadcast').update({ active: false }).eq('id', id);
+    if (error) throw error;
+    showToast('پیام فعال حذف شد');
+    await loadBroadcast();
+  } catch(e) { showToast('خطا: ' + e.message, true); }
+}
+
+window.addEventListener('DOMContentLoaded', loadAll);
+</script>
+</body>
+</html>

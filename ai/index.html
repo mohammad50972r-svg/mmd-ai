@@ -10,15 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- Puter.js برای هوش مصنوعی رایگان و بدون کلید -->
-<script src="https://js.puter.com/v2/"></script>
+<!-- Puter.js با defer لود میشه تا بعد از DOM -->
+<script src="https://js.puter.com/v2/" defer></script>
 <style>
 :root {
   --bg: #070312;
   --card: rgba(34, 14, 68, 0.72);
   --border: rgba(168, 85, 247, 0.42);
   --purple: #a855f7;
-  --purple2: #d946ef;
   --cyan: #22d3ee;
   --green: #22c55e;
   --red: #ef4444;
@@ -28,9 +27,7 @@
   --glow: rgba(168, 85, 247, 0.55);
   --glow-cyan: rgba(34, 211, 238, 0.5);
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
 html, body {
   font-family: 'Vazirmatn', system-ui, sans-serif;
   background: var(--bg);
@@ -39,15 +36,12 @@ html, body {
   overflow: hidden;
   direction: rtl;
 }
-
 body {
   background:
     radial-gradient(ellipse 75% 50% at 85% 0%, rgba(147, 51, 234, 0.34), transparent 60%),
     radial-gradient(ellipse 65% 45% at 15% 100%, rgba(34, 211, 238, 0.16), transparent 55%),
-    radial-gradient(ellipse 55% 40% at 50% 50%, rgba(88, 28, 135, 0.18), transparent 65%),
     linear-gradient(180deg, #090416 0%, #0e0620 55%, #070312 100%);
 }
-
 body::before {
   content: '';
   position: fixed;
@@ -60,12 +54,9 @@ body::before {
   mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 85%);
   z-index: 0;
 }
-
 button, input, textarea, select { font-family: inherit; }
 button { cursor: pointer; border: none; background: none; color: inherit; }
 .hidden { display: none !important; }
-
-/* ===== App shell ===== */
 .app-shell {
   position: relative;
   z-index: 1;
@@ -79,8 +70,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   border-inline: 1px solid rgba(168, 85, 247, 0.14);
   box-shadow: 0 0 70px rgba(88, 28, 135, 0.28);
 }
-
-/* ===== Login / Loading ===== */
 .login-screen {
   min-height: 100dvh;
   display: flex;
@@ -92,7 +81,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   position: relative;
   z-index: 1;
 }
-
 .login-orb {
   width: 86px;
   height: 86px;
@@ -103,12 +91,10 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   margin-bottom: 14px;
   animation: float 3s ease-in-out infinite;
 }
-
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
-
 .login-title {
   font-size: 40px;
   font-weight: 900;
@@ -122,7 +108,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   -webkit-text-fill-color: transparent;
 }
 .login-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; }
-
 .login-card {
   width: 100%;
   max-width: 400px;
@@ -142,7 +127,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   text-align: center;
   line-height: 1.7;
 }
-
 .loader-spin {
   width: 44px;
   height: 44px;
@@ -153,8 +137,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   margin: 20px auto 0;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* ===== Header ===== */
 .topbar {
   display: flex;
   align-items: center;
@@ -213,8 +195,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   box-shadow: 0 0 10px var(--green);
   display: inline-block;
 }
-
-/* ===== Chat ===== */
 .chat-area {
   flex: 1;
   overflow-y: auto;
@@ -226,7 +206,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 }
 .chat-area::-webkit-scrollbar { width: 4px; }
 .chat-area::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 10px; }
-
 .msg-row {
   display: flex;
   align-items: flex-end;
@@ -239,7 +218,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 }
 .msg-row.bot { justify-content: flex-start; }
 .msg-row.user { justify-content: flex-end; }
-
 .msg-bubble {
   max-width: 84%;
   padding: 13px 16px;
@@ -278,7 +256,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   text-align: left;
   direction: ltr;
 }
-
 .typing-dots {
   display: inline-flex;
   gap: 5px;
@@ -297,7 +274,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
   40% { transform: translateY(-6px); opacity: 1; }
 }
-
 .fab-cyan {
   position: absolute;
   left: 18px;
@@ -314,8 +290,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   transition: transform 0.15s;
 }
 .fab-cyan:active { transform: scale(0.9); }
-
-/* ===== Input bar ===== */
 .input-bar {
   flex-shrink: 0;
   padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
@@ -390,8 +364,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 }
 .send-btn:active { transform: scale(0.9); }
 .send-btn:disabled { opacity: 0.45; }
-
-/* ===== Modals ===== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -452,7 +424,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   border-color: var(--cyan);
 }
 .field select option { background: #180832; color: #fff; }
-
 .btn-neon {
   width: 100%;
   padding: 13px;
@@ -477,7 +448,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   font-size: 13px;
   margin-top: 8px;
 }
-
 .toast {
   position: fixed;
   top: 74px;
@@ -499,7 +469,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 </head>
 <body>
 
-<!-- ===== Loading ===== -->
 <div id="screen-loading" class="login-screen">
   <div class="login-orb"></div>
   <div class="login-title">Mmd <span>Ai</span></div>
@@ -507,7 +476,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   <div class="loader-spin"></div>
 </div>
 
-<!-- ===== Login ===== -->
 <div id="screen-login" class="login-screen hidden">
   <div class="login-orb"></div>
   <div class="login-title">Mmd <span>Ai</span></div>
@@ -527,7 +495,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   </div>
 </div>
 
-<!-- ===== App ===== -->
 <div class="app-shell hidden" id="appShell">
   <header class="topbar">
     <div class="topbar-left">
@@ -545,11 +512,8 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
       <div class="brand-orb"></div>
     </div>
   </header>
-
   <main class="chat-area" id="chatArea"></main>
-
   <button class="fab-cyan" onclick="scrollToBottom()" title="برو به آخر">💬</button>
-
   <footer class="input-bar">
     <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="ضبط صدا">🎤</button>
     <div class="input-pill">
@@ -559,17 +523,14 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   </footer>
 </div>
 
-<!-- ===== Profile Modal (ساده‌شده) ===== -->
 <div id="profileModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <h2>👤 پروفایل</h2>
     <p class="sub">اطلاعات حساب شما</p>
-
     <div class="field">
       <label>نام شما</label>
       <input id="profileNameInput" type="text" maxlength="25" placeholder="نام شما">
     </div>
-
     <button class="btn-neon" onclick="saveProfile()">ذخیره نام ✨</button>
     <button class="btn-ghost" onclick="clearAllChats()">🧹 پاک کردن تاریخچه چت</button>
     <button class="btn-ghost" onclick="logout()" style="color:#f87171;border-color:rgba(239,68,68,.4);">🚪 خروج از حساب</button>
@@ -581,18 +542,27 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 
 <script>
 /* ========================================================
-   Mmd Ai — نسخه نهایی با هوش مصنوعی رایگان Puter.js
+   Mmd Ai — نسخه نهایی با Puter.js و مدیریت خطا
    ======================================================== */
+
+// بررسی می‌کنیم که Puter بعد از لود کامل صفحه در دسترس باشه
+window.addEventListener('load', () => {
+  if (typeof puter === 'undefined') {
+    console.error('Puter.js لود نشد!');
+    // نمایش پیام خطا به کاربر
+    const errorDiv = document.createElement('div');
+    errorDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:12px;text-align:center;z-index:9999;font-family:Vazirmatn,sans-serif;font-size:13px;';
+    errorDiv.innerHTML = '⚠️ خطا در بارگذاری کتابخانه هوش مصنوعی. لطفاً اینترنت خود را بررسی کرده و صفحه را رفرش کنید.';
+    document.body.appendChild(errorDiv);
+  }
+});
 
 const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jaSjCePx_B9fTyr-ZbQ_Ag_NxuqLQJC';
-
 let sb = null;
 try {
   if (window.supabase) sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} catch (e) {
-  console.warn('Supabase init failed:', e);
-}
+} catch (e) {}
 
 const LS = {
   username: 'mmdai_username',
@@ -610,7 +580,6 @@ const state = {
   isSending: false
 };
 
-/* ===== Helpers ===== */
 function showToast(msg, isError = false) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -632,10 +601,7 @@ function formatTimeFromIso(iso) {
 }
 
 function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function formatMessage(text) {
@@ -654,22 +620,17 @@ function getDeviceId() {
   return id;
 }
 
-/* ===== ورود فوری ===== */
 function submitLogin() {
   const name = document.getElementById('loginName').value.trim();
   const username = document.getElementById('loginUsername').value.trim().toLowerCase();
-
   if (name.length < 2) return showToast('نام حداقل ۲ حرف باشد', true);
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
     return showToast('نام کاربری: 3-20 کاراکتر، فقط انگلیسی کوچک/عدد/_', true);
   }
-
   const deviceId = getDeviceId();
-
   state.user = { username, name };
   localStorage.setItem(LS.username, username);
   localStorage.setItem(LS.userName, name);
-
   enterApp();
   syncUserToSupabase(username, name, deviceId);
 }
@@ -677,74 +638,45 @@ function submitLogin() {
 async function syncUserToSupabase(username, name, deviceId) {
   if (!sb) return;
   try {
-    const { data: existing, error: selErr } = await sb
-      .from('mmdai_users')
-      .select('*')
-      .eq('username', username)
-      .maybeSingle();
-
+    const { data: existing, error: selErr } = await sb.from('mmdai_users').select('*').eq('username', username).maybeSingle();
     if (selErr) throw selErr;
-
     if (existing) {
-      if (existing.is_banned) {
-        showToast('حساب مسدود است ⛔', true);
-        return;
-      }
-      await sb.from('mmdai_users')
-        .update({ name, last_seen: new Date().toISOString() })
-        .eq('username', username);
+      if (existing.is_banned) { showToast('حساب مسدود است ⛔', true); return; }
+      await sb.from('mmdai_users').update({ name, last_seen: new Date().toISOString() }).eq('username', username);
     } else {
-      await sb.from('mmdai_users').insert({
-        username, name, device_id: deviceId
-      });
+      await sb.from('mmdai_users').insert({ username, name, device_id: deviceId });
     }
-  } catch (e) {
-    console.warn('Supabase user sync skipped:', e.message);
-  }
+  } catch (e) {}
 }
 
-/* ===== ورود خودکار ===== */
 function tryAutoLogin() {
   const savedUsername = localStorage.getItem(LS.username);
   if (!savedUsername) return false;
-
   const savedName = localStorage.getItem(LS.userName) || savedUsername;
   state.user = { username: savedUsername, name: savedName };
-
   enterApp();
   syncUserToSupabase(savedUsername, savedName, getDeviceId());
   return true;
 }
 
-/* ===== Enter App ===== */
 function enterApp() {
   document.getElementById('screen-loading').classList.add('hidden');
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
-
   updateHeader();
-
   const cached = localStorage.getItem(LS.messagesCache);
-  if (cached) {
-    try { state.messages = JSON.parse(cached); } catch (e) {}
-  }
-
+  if (cached) { try { state.messages = JSON.parse(cached); } catch (e) {} }
   if (state.messages.length === 0) {
-    const welcome = `سلام ${state.user.name}! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄`;
     state.messages.push({
       role: 'assistant',
-      content: welcome,
+      content: `سلام ${state.user.name}! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄`,
       time: nowTime(),
       welcome: true
     });
   }
-
   renderMessages();
   updateSendButton();
-
-  loadMessagesFromCloud().then(() => {
-    if (state.messages.length > 0) renderMessages();
-  });
+  loadMessagesFromCloud().then(() => { if (state.messages.length > 0) renderMessages(); });
 }
 
 function updateHeader() {
@@ -752,86 +684,46 @@ function updateHeader() {
   document.getElementById('statusUserText').textContent = 'آنلاین • ' + state.user.name;
 }
 
-/* ===== Cloud Sync ===== */
 async function loadMessagesFromCloud() {
   if (!state.user || !sb) return;
   try {
-    const { data, error } = await sb
-      .from('mmdai_messages')
-      .select('*')
-      .eq('username', state.user.username)
-      .order('created_at', { ascending: true })
-      .limit(200);
-
+    const { data, error } = await sb.from('mmdai_messages').select('*').eq('username', state.user.username).order('created_at', { ascending: true }).limit(200);
     if (error) throw error;
-
     if (data && data.length > 0) {
-      state.messages = data.map(m => ({
-        role: m.role,
-        content: m.content,
-        time: formatTimeFromIso(m.created_at)
-      }));
-      try {
-        localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages));
-      } catch (e) {}
+      state.messages = data.map(m => ({ role: m.role, content: m.content, time: formatTimeFromIso(m.created_at) }));
+      try { localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages)); } catch (e) {}
     }
-  } catch (e) {
-    console.warn('Cloud load skipped:', e.message);
-  }
+  } catch (e) {}
 }
 
 async function saveMessageToCloud(role, content) {
   if (!state.user || !sb) return;
-  try {
-    await sb.from('mmdai_messages').insert({
-      username: state.user.username,
-      role,
-      content
-    });
-  } catch (e) {
-    console.warn('Cloud save skipped:', e.message);
-  }
+  try { await sb.from('mmdai_messages').insert({ username: state.user.username, role, content }); } catch (e) {}
 }
 
 async function clearCloudMessages() {
   if (!state.user || !sb) return;
-  try {
-    await sb.from('mmdai_messages')
-      .delete()
-      .eq('username', state.user.username);
-  } catch (e) {
-    console.warn('Cloud clear skipped:', e.message);
-  }
+  try { await sb.from('mmdai_messages').delete().eq('username', state.user.username); } catch (e) {}
 }
 
-/* ===== Render ===== */
 function renderMessages() {
   const area = document.getElementById('chatArea');
   area.innerHTML = '';
-
   state.messages.forEach(m => {
     const row = document.createElement('div');
     row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'bot');
-
     const bubble = document.createElement('div');
     bubble.className = 'msg-bubble';
-    bubble.innerHTML = formatMessage(m.content) +
-      `<div class="msg-time">${m.time || nowTime()}</div>`;
-
+    bubble.innerHTML = formatMessage(m.content) + `<div class="msg-time">${m.time || nowTime()}</div>`;
     row.appendChild(bubble);
     area.appendChild(row);
   });
-
   if (state.isSending) {
     const row = document.createElement('div');
     row.className = 'msg-row bot';
-    row.innerHTML = `
-      <div class="msg-bubble">
-        <div class="typing-dots"><span></span><span></span><span></span></div>
-      </div>`;
+    row.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
     area.appendChild(row);
   }
-
   scrollToBottom();
 }
 
@@ -840,7 +732,6 @@ function scrollToBottom() {
   area.scrollTop = area.scrollHeight;
 }
 
-/* ===== Input ===== */
 const msgInput = document.getElementById('msgInput');
 msgInput.addEventListener('input', () => {
   msgInput.style.height = 'auto';
@@ -853,39 +744,29 @@ msgInput.addEventListener('keydown', (e) => {
   }
 });
 
-/* ===== Send ===== */
 async function sendMessage(overrideText) {
   if (state.isSending || !state.user) return;
-
   const text = (overrideText !== undefined ? overrideText : msgInput.value).trim();
   if (!text) return;
-
   if (overrideText === undefined) {
     msgInput.value = '';
     msgInput.style.height = 'auto';
   }
-
   state.messages.push({ role: 'user', content: text, time: nowTime() });
   state.isSending = true;
   renderMessages();
   updateSendButton();
-
   saveMessageToCloud('user', text);
-
   try {
     const reply = await callAI(state.messages);
     state.messages.push({ role: 'assistant', content: reply, time: nowTime() });
     saveMessageToCloud('assistant', reply);
   } catch (err) {
-    const errMsg = '⚠️ خطا در اتصال به هوش مصنوعی: ' + (err.message || 'نامشخص') +
-      '\nلطفاً اینترنت را بررسی کن.';
+    const errMsg = '⚠️ خطا در اتصال به هوش مصنوعی: ' + (err.message || 'نامشخص') + '\nلطفاً اینترنت را بررسی کن.';
     state.messages.push({ role: 'assistant', content: errMsg, time: nowTime() });
   }
-
   state.isSending = false;
-  try {
-    localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages));
-  } catch (e) {}
+  try { localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages)); } catch (e) {}
   renderMessages();
   updateSendButton();
 }
@@ -894,101 +775,65 @@ function updateSendButton() {
   document.getElementById('sendBtn').disabled = state.isSending;
 }
 
-/* ===== AI Backend (Puter.js) ===== */
 async function callAI(messages) {
-  // ۱. ساخت تاریخچه مکالمه برای Puter.js
-  const history = messages
-    .filter(m => !m.welcome)
-    .slice(-16)
-    .map(m => ({
-      role: m.role === 'user' ? 'user' : 'assistant',
-      content: m.content
-    }));
-
-  // ۲. ارسال درخواست به مدل GPT-4o (رایگان و بدون کلید)
+  if (typeof puter === 'undefined') {
+    throw new Error('کتابخانه هوش مصنوعی لود نشده است. لطفاً صفحه را رفرش کنید.');
+  }
+  const history = messages.filter(m => !m.welcome).slice(-16).map(m => ({
+    role: m.role === 'user' ? 'user' : 'assistant',
+    content: m.content
+  }));
   const response = await puter.ai.chat(history, {
-    model: 'gpt-4o-mini', // مدل سریع و رایگان
+    model: 'openai/gpt-4o-mini',
     system: state.systemPrompt
   });
-
-  // ۳. استخراج متن پاسخ
-  if (response && response.message && response.message.content) {
-    return response.message.content.trim();
-  }
-  if (typeof response === 'string') {
-    return response.trim();
-  }
-  if (response && response.text) {
-    return response.text.trim();
-  }
+  if (response && response.message && response.message.content) return response.message.content.trim();
+  if (typeof response === 'string') return response.trim();
+  if (response && response.text) return response.text.trim();
   throw new Error('پاسخ نامعتبر از هوش مصنوعی');
 }
 
-/* ===== Voice ===== */
 let recognition = null;
 let isRecording = false;
 
 function toggleVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    showToast('مرورگر تو از ضبط صدا پشتیبانی نمی‌کند', true);
-    return;
-  }
+  if (!SR) { showToast('مرورگر تو از ضبط صدا پشتیبانی نمی‌کند', true); return; }
   const micBtn = document.getElementById('micBtn');
-
   if (isRecording) {
     try { recognition.stop(); } catch (e) {}
     isRecording = false;
     micBtn.classList.remove('recording');
     return;
   }
-
   recognition = new SR();
   recognition.lang = 'fa-IR';
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    isRecording = true;
-    micBtn.classList.add('recording');
-    showToast('🎤 صحبت کن...');
-  };
-
+  recognition.onstart = () => { isRecording = true; micBtn.classList.add('recording'); showToast('🎤 صحبت کن...'); };
   recognition.onresult = (e) => {
     const transcript = e.results[0][0].transcript;
     msgInput.value = (msgInput.value ? msgInput.value + ' ' : '') + transcript;
     msgInput.style.height = 'auto';
     msgInput.style.height = Math.min(msgInput.scrollHeight, 96) + 'px';
   };
-
   recognition.onerror = () => showToast('خطا در ضبط صدا', true);
-
-  recognition.onend = () => {
-    isRecording = false;
-    micBtn.classList.remove('recording');
-  };
-
+  recognition.onend = () => { isRecording = false; micBtn.classList.remove('recording'); };
   try { recognition.start(); } catch (e) { showToast('امکان شروع نیست', true); }
 }
 
-/* ===== Chat management ===== */
 async function newChat() {
   if (state.messages.length > 1 && !confirm('چت جدید شروع بشه؟ پیام‌های فعلی پاک می‌شن.')) return;
-
   state.messages = [];
   try { localStorage.removeItem(LS.messagesCache); } catch (e) {}
-
-  const welcome = `سلام ${state.user.name}! 👋 چت جدید آماده است. سوالت رو بپرس.`;
   state.messages.push({
     role: 'assistant',
-    content: welcome,
+    content: `سلام ${state.user.name}! 👋 چت جدید آماده است. سوالت رو بپرس.`,
     time: nowTime(),
     welcome: true
   });
-
   renderMessages();
   showToast('✨ چت جدید آماده است');
-
   clearCloudMessages();
 }
 
@@ -1002,7 +847,6 @@ async function clearAllChats() {
   clearCloudMessages();
 }
 
-/* ===== Profile (ساده‌شده) ===== */
 function openProfileModal() {
   document.getElementById('profileNameInput').value = state.user.name || '';
   document.getElementById('profileModal').classList.remove('hidden');
@@ -1015,20 +859,13 @@ function closeProfileModal() {
 async function saveProfile() {
   const newName = document.getElementById('profileNameInput').value.trim();
   if (newName.length < 2) return showToast('نام حداقل ۲ حرف باشد', true);
-
   state.user.name = newName;
   localStorage.setItem(LS.userName, newName);
   updateHeader();
   closeProfileModal();
   showToast('نام ذخیره شد ✅');
-
-  // آپدیت در Supabase
   if (sb) {
-    try {
-      await sb.from('mmdai_users')
-        .update({ name: newName })
-        .eq('username', state.user.username);
-    } catch (e) {}
+    try { await sb.from('mmdai_users').update({ name: newName }).eq('username', state.user.username); } catch (e) {}
   }
 }
 
@@ -1045,13 +882,10 @@ function logout() {
   document.getElementById('loginUsername').value = '';
 }
 
-/* ===== Init ===== */
 document.addEventListener('DOMContentLoaded', () => {
   const ok = tryAutoLogin();
   document.getElementById('screen-loading').classList.add('hidden');
-  if (!ok) {
-    document.getElementById('screen-login').classList.remove('hidden');
-  }
+  if (!ok) document.getElementById('screen-login').classList.remove('hidden');
 });
 
 document.getElementById('profileModal').addEventListener('click', (e) => {

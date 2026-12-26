@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0518">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mmd Ai | چت با هوش مصنوعی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #070312;
+  --card: rgba(34, 14, 68, 0.72);
+  --border: rgba(168, 85, 247, 0.42);
+  --purple: #a855f7;
+  --purple2: #d946ef;
+  --cyan: #22d3ee;
+  --green: #22c55e;
+  --red: #ef4444;
+  --text: #f3e8ff;
+  --text2: #b89ee0;
+  --text3: #7e67a8;
+  --glow: rgba(168, 85, 247, 0.55);
+  --glow-cyan: rgba(34, 211, 238, 0.5);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+  overflow: hidden;
+  direction: rtl;
+}
+body {
+  background:
+    radial-gradient(ellipse 75% 50% at 85% 0%, rgba(147, 51, 234, 0.34), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 15% 100%, rgba(34, 211, 238, 0.16), transparent 55%),
+    radial-gradient(ellipse 55% 40% at 50% 50%, rgba(88, 28, 135, 0.18), transparent 65%),
+    linear-gradient(180deg, #090416 0%, #0e0620 55%, #070312 100%);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.055) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 85%);
+  z-index: 0;
+}
+button, input, textarea, select { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; color: inherit; }
+.hidden { display: none !important; }
+
+/* ===== App shell ===== */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 3, 20, 0.55);
+  border-inline: 1px solid rgba(168, 85, 247, 0.14);
+  box-shadow: 0 0 70px rgba(88, 28, 135, 0.28);
+}
+
+/* ===== Login / Loading screens ===== */
+.login-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 22px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.login-logo {
+  font-size: 72px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 24px var(--glow));
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.login-title {
+  font-size: 40px;
+  font-weight: 900;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.login-title span {
+  background: linear-gradient(135deg, #e879f9, #a855f7, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; }
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 26px 22px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 10px 50px rgba(88, 28, 135, 0.5);
+  text-align: right;
+}
+.login-card h2 { font-size: 19px; margin-bottom: 8px; text-align: center; }
+.login-card p {
+  color: var(--text2);
+  font-size: 12px;
+  margin-bottom: 18px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.loader-spin {
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(168, 85, 247, 0.2);
+  border-top-color: var(--purple);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 20px auto 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Header ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(19, 8, 42, 0.92), rgba(13, 5, 30, 0.78));
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 9px; }
+.icon-circle {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.75), rgba(34, 211, 238, 0.18));
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.28);
+  transition: transform 0.15s;
+}
+.icon-circle:active { transform: scale(0.9); }
+.icon-circle.cyan {
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+}
+.brand-block { display: flex; align-items: center; gap: 10px; }
+.brand-orb {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #f5d0fe 0%, #c084fc 32%, #7e22ce 72%, #3b0764 100%);
+  box-shadow: 0 0 22px var(--glow), inset 0 0 10px rgba(255,255,255,0.4);
+  border: 1.5px solid rgba(232, 121, 249, 0.65);
+  flex-shrink: 0;
+}
+.brand-text { text-align: right; }
+.brand-name { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2; }
+.brand-name span {
+  background: linear-gradient(135deg, #e879f9, #a855f7, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.status-line {
+  font-size: 11px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.online-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  display: inline-block;
+}
+
+/* ===== Chat ===== */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 10px; }
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: fadeUp 0.24s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-row.bot { justify-content: flex-start; }
+.msg-row.user { justify-content: flex-end; }
+
+.msg-bubble {
+  max-width: 84%;
+  padding: 13px 16px;
+  font-size: 14px;
+  line-height: 1.85;
+  border-radius: 20px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+.msg-row.bot .msg-bubble {
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.72), rgba(59, 7, 100, 0.82));
+  border: 1.5px solid rgba(192, 132, 252, 0.48);
+  border-bottom-right-radius: 6px;
+  color: #f8f2ff;
+  box-shadow: 0 6px 24px rgba(88, 28, 135, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.msg-row.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.75), rgba(88, 28, 135, 0.85));
+  border: 1.5px solid rgba(34, 211, 238, 0.48);
+  border-bottom-left-radius: 6px;
+  color: #fff;
+  box-shadow: 0 6px 22px rgba(34, 211, 238, 0.22);
+}
+.msg-bubble code {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: monospace;
+  direction: ltr;
+  display: inline-block;
+}
+.msg-time {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 5px;
+  text-align: left;
+  direction: ltr;
+}
+
+.typing-dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 4px 2px;
+}
+.typing-dots span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #d8b4fe;
+  animation: bounce 1.2s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--cyan); }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; background: #f0abfc; }
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+.fab-cyan {
+  position: absolute;
+  left: 18px;
+  bottom: 96px;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #67e8f9, #06b6d4 65%, #0e7490);
+  color: #06131c;
+  font-size: 21px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 26px var(--glow-cyan), 0 6px 18px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  z-index: 20;
+  transition: transform 0.15s;
+}
+.fab-cyan:active { transform: scale(0.9); }
+
+/* ===== Input bar ===== */
+.input-bar {
+  flex-shrink: 0;
+  padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(12, 5, 28, 0.7), rgba(9, 4, 22, 0.96));
+  border-top: 1px solid rgba(168, 85, 247, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  backdrop-filter: blur(18px);
+}
+.mic-btn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: rgba(88, 28, 135, 0.55);
+  border: 1.5px solid var(--border);
+  color: #e9d5ff;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.22);
+  transition: all 0.2s;
+}
+.mic-btn:active { transform: scale(0.9); }
+.mic-btn.recording {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: var(--red);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.65);
+  animation: pulseRec 1.1s infinite;
+}
+@keyframes pulseRec {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.input-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(48, 20, 92, 0.62);
+  border: 1.5px solid rgba(192, 132, 252, 0.42);
+  border-radius: 100px;
+  padding: 4px 16px;
+  box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.input-pill:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.25), inset 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+#msgInput {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 14px;
+  padding: 10px 0;
+  resize: none;
+  max-height: 96px;
+  line-height: 1.5;
+}
+#msgInput::placeholder { color: #9c82c9; }
+.send-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c084fc 0%, #a855f7 45%, #7c3aed 100%);
+  color: #fff;
+  font-size: 19px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 22px var(--glow), 0 4px 14px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s, opacity 0.2s;
+}
+.send-btn:active { transform: scale(0.9); }
+.send-btn:disabled { opacity: 0.45; }
+
+/* ===== Modals ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 1, 10, 0.82);
+  backdrop-filter: blur(10px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(155deg, #1b0b39, #110625);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 22px 20px;
+  box-shadow: 0 0 50px rgba(168, 85, 247, 0.35);
+  text-align: right;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.modal-card h2 {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #fff, #d8b4fe, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.modal-card p.sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+.field { margin-bottom: 13px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: rgba(88, 28, 135, 0.28);
+  border: 1.5px solid rgba(168, 85, 247, 0.35);
+  border-radius: 13px;
+  padding: 11px 13px;
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--cyan);
+}
+.field select option { background: #180832; color: #fff; }
+
+.btn-neon {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #a855f7, #7c3aed, #06b6d4);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 0 20px var(--glow);
+  margin-top: 6px;
+  transition: transform 0.15s;
+}
+.btn-neon:active { transform: scale(0.97); }
+.btn-ghost {
+  width: 100%;
+  padding: 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: var(--text2);
+  font-weight: 700;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.toast {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #9333ea, #0891b2);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 12.5px;
+  font-weight: 700;
+  z-index: 2000;
+  box-shadow: 0 0 24px var(--glow);
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.error { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+</style>
+</head>
+<body>
+
+<!-- ===== Loading ===== -->
+<div id="screen-loading" class="login-screen">
+  <div class="login-logo">🤖</div>
+  <div class="login-title">Mmd <span>Ai</span></div>
+  <div class="login-sub">دستیار هوشمند فارسی‌زبان</div>
+  <div class="loader-spin"></div>
+</div>
+
+<!-- ===== Login ===== -->
+<div id="screen-login" class="login-screen hidden">
+  <div class="login-logo">🤖</div>
+  <div class="login-title">Mmd <span>Ai</span></div>
+  <div class="login-sub">دستیار هوشمند فارسی‌زبان</div>
+  <div class="login-card">
+    <h2>خوش آمدی 👋</h2>
+    <p>برای شروع نام و نام کاربری‌ات رو وارد کن</p>
+    <div class="field">
+      <label>نام شما</label>
+      <input id="loginName" type="text" maxlength="25" placeholder="مثلاً محمد" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>نام کاربری یکتا</label>
+      <input id="loginUsername" type="text" maxlength="20" placeholder="mohammad" dir="ltr" style="text-align:left;" autocomplete="off">
+    </div>
+    <button class="btn-neon" onclick="submitLogin()">ورود به Mmd Ai ✨</button>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div class="app-shell hidden" id="appShell">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-circle" onclick="openProfileModal()" title="پروفایل">👤</button>
+      <button class="icon-circle cyan" onclick="newChat()" title="چت جدید">🔄</button>
+    </div>
+    <div class="brand-block">
+      <div class="brand-text">
+        <div class="brand-name">Mmd <span>Ai</span></div>
+        <div class="status-line">
+          <span id="statusUserText">آنلاین • کاربر</span>
+          <span class="online-dot"></span>
+        </div>
+      </div>
+      <div class="brand-orb"></div>
+    </div>
+  </header>
+
+  <main class="chat-area" id="chatArea"></main>
+
+  <button class="fab-cyan" onclick="scrollToBottom()" title="برو به آخر">💬</button>
+
+  <footer class="input-bar">
+    <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="ضبط صدا">🎤</button>
+    <div class="input-pill">
+      <textarea id="msgInput" rows="1" placeholder="پیامت رو بنویس..."></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="ارسال">➤</button>
+  </footer>
+</div>
+
+<!-- ===== Profile Modal ===== -->
+<div id="profileModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h2>👤 پروفایل و تنظیمات</h2>
+    <p class="sub">تنظیمات هوش مصنوعی Mmd Ai (روی این دستگاه ذخیره می‌شن)</p>
+
+    <div class="field">
+      <label>حالت هوش مصنوعی</label>
+      <select id="aiModeSelect">
+        <option value="free">رایگان داخلی (بدون کلید)</option>
+        <option value="gemini">Gemini (کلید خودت)</option>
+        <option value="openrouter">OpenRouter / Groq (کلید خودت)</option>
+      </select>
+    </div>
+
+    <div class="field hidden" id="apiKeyField">
+      <label>API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="کلید API را وارد کن" dir="ltr">
+    </div>
+
+    <div class="field">
+      <label>شخصیت / دستور سیستم</label>
+      <textarea id="systemPromptInput" rows="3" placeholder="مثلاً: تو یک دستیار مهربان فارسی‌زبان هستی..."></textarea>
+    </div>
+
+    <button class="btn-neon" onclick="saveProfile()">ذخیره تنظیمات ✨</button>
+    <button class="btn-ghost" onclick="clearAllChats()">🧹 پاک کردن تاریخچه چت</button>
+    <button class="btn-ghost" onclick="logout()" style="color:#f87171;border-color:rgba(239,68,68,.4);">🚪 خروج از حساب</button>
+    <button class="btn-ghost" onclick="closeProfileModal()">بستن</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ========================================================
+   Mmd Ai — با ذخیره‌سازی Supabase
+   ======================================================== */
+
+const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_jaSjCePx_B9fTyr-ZbQ_Ag_NxuqLQJC';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const LS = {
+  username: 'mmdai_username',
+  deviceId: 'mmdai_device_id',
+  aiMode: 'mmdai_mode',
+  apiKey: 'mmdai_apikey',
+  systemPrompt: 'mmdai_system_prompt',
+  messagesCache: 'mmdai_messages_cache'
+};
+
+const state = {
+  user: null,          // { username, name }
+  aiMode: localStorage.getItem(LS.aiMode) || 'free',
+  apiKey: localStorage.getItem(LS.apiKey) || '',
+  systemPrompt: localStorage.getItem(LS.systemPrompt) ||
+    'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر. همیشه به زبان فارسی روان پاسخ بده و از ایموجی‌های مناسب استفاده کن.',
+  messages: [],
+  isSending: false
+};
+
+/* ===== Helpers ===== */
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.classList.remove('hidden');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function nowTime() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function formatTimeFromIso(iso) {
+  if (!iso) return nowTime();
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function formatMessage(text) {
+  let t = escapeHtml(text);
+  t = t.replace(/```([\s\S]*?)```/g, '<code>$1</code>');
+  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return t;
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem(LS.deviceId);
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem(LS.deviceId, id);
+  }
+  return id;
+}
+
+/* ===== Login ===== */
+async function submitLogin() {
+  const name = document.getElementById('loginName').value.trim();
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+
+  if (name.length < 2) return showToast('نام حداقل ۲ حرف باشد', true);
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    return showToast('نام کاربری: 3-20 کاراکتر، فقط انگلیسی کوچک/عدد/_', true);
+  }
+
+  const deviceId = getDeviceId();
+
+  try {
+    const { data: existing } = await sb
+      .from('mmdai_users')
+      .select('*')
+      .eq('username', username)
+      .maybeSingle();
+
+    if (existing) {
+      if (existing.device_id && existing.device_id !== deviceId) {
+        return showToast('این نام کاربری قبلاً استفاده شده است', true);
+      }
+      if (existing.is_banned) {
+        return showToast('حساب مسدود شده ⛔', true);
+      }
+      await sb.from('mmdai_users')
+        .update({ name, last_seen: new Date().toISOString() })
+        .eq('username', username);
+      state.user = { username, name };
+    } else {
+      const { error } = await sb.from('mmdai_users').insert({
+        username, name, device_id: deviceId
+      });
+      if (error) return showToast('خطا: ' + error.message, true);
+      state.user = { username, name };
+    }
+
+    localStorage.setItem(LS.username, username);
+    await enterApp();
+  } catch (e) {
+    return showToast('خطا در اتصال: ' + e.message, true);
+  }
+}
+
+async function tryAutoLogin() {
+  const saved = localStorage.getItem(LS.username);
+  if (!saved) return false;
+  try {
+    const { data } = await sb
+      .from('mmdai_users')
+      .select('*')
+      .eq('username', saved)
+      .maybeSingle();
+    if (!data) { localStorage.removeItem(LS.username); return false; }
+    if (data.is_banned) {
+      showToast('حساب مسدود شده', true);
+      localStorage.removeItem(LS.username);
+      return false;
+    }
+    state.user = { username: data.username, name: data.name };
+    sb.from('mmdai_users')
+      .update({ last_seen: new Date().toISOString() })
+      .eq('username', saved);
+    await enterApp();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ===== Enter App ===== */
+async function enterApp() {
+  document.getElementById('screen-loading').classList.add('hidden');
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+
+  updateHeader();
+
+  // بارگذاری پیام‌ها از Supabase
+  await loadMessagesFromCloud();
+
+  // اگه خالی بود، پیام خوش‌آمد بساز
+  if (state.messages.length === 0) {
+    const welcome = `سلام ${state.user.name}! 👋 من Mmd Ai هستم، دستیار هوشمند فارسی‌زبان تو. هر سوالی داشتی بپرس تا جوابت رو بدم. 🪄`;
+    state.messages.push({
+      role: 'assistant',
+      content: welcome,
+      time: nowTime(),
+      welcome: true
+    });
+    // پیام خوش‌آمد رو در Supabase ذخیره نمی‌کنیم
+  }
+
+  renderMessages();
+  updateSendButton();
+}
+
+function updateHeader() {
+  if (!state.user) return;
+  document.getElementById('statusUserText').textContent = 'آنلاین • ' + state.user.name;
+}
+
+/* ===== Cloud Sync ===== */
+async function loadMessagesFromCloud() {
+  if (!state.user) return;
+  try {
+    const { data, error } = await sb
+      .from('mmdai_messages')
+      .select('*')
+      .eq('username', state.user.username)
+      .order('created_at', { ascending: true })
+      .limit(200);
+
+    if (error) throw error;
+
+    state.messages = (data || []).map(m => ({
+      role: m.role,
+      content: m.content,
+      time: formatTimeFromIso(m.created_at)
+    }));
+
+    // کش محلی
+    try {
+      localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages));
+    } catch (e) {}
+  } catch (e) {
+    // آفلاین: از کش
+    try {
+      const cached = localStorage.getItem(LS.messagesCache);
+      if (cached) state.messages = JSON.parse(cached);
+    } catch (_) {}
+    console.warn('Cloud load failed:', e);
+  }
+}
+
+async function saveMessageToCloud(role, content) {
+  if (!state.user) return;
+  try {
+    await sb.from('mmdai_messages').insert({
+      username: state.user.username,
+      role,
+      content
+    });
+  } catch (e) {
+    console.warn('Cloud save failed:', e);
+  }
+}
+
+async function clearCloudMessages() {
+  if (!state.user) return;
+  try {
+    await sb.from('mmdai_messages')
+      .delete()
+      .eq('username', state.user.username);
+  } catch (e) {
+    console.warn('Cloud clear failed:', e);
+  }
+}
+
+/* ===== Render ===== */
+function renderMessages() {
+  const area = document.getElementById('chatArea');
+  area.innerHTML = '';
+
+  state.messages.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'bot');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = formatMessage(m.content) +
+      `<div class="msg-time">${m.time || nowTime()}</div>`;
+
+    row.appendChild(bubble);
+    area.appendChild(row);
+  });
+
+  if (state.isSending) {
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    row.innerHTML = `
+      <div class="msg-bubble">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>`;
+    area.appendChild(row);
+  }
+
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  const area = document.getElementById('chatArea');
+  area.scrollTop = area.scrollHeight;
+}
+
+/* ===== Input ===== */
+const msgInput = document.getElementById('msgInput');
+msgInput.addEventListener('input', () => {
+  msgInput.style.height = 'auto';
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 96) + 'px';
+});
+msgInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+/* ===== Send ===== */
+async function sendMessage(overrideText) {
+  if (state.isSending || !state.user) return;
+
+  const text = (overrideText !== undefined ? overrideText : msgInput.value).trim();
+  if (!text) return;
+
+  if (overrideText === undefined) {
+    msgInput.value = '';
+    msgInput.style.height = 'auto';
+  }
+
+  // نمایش فوری
+  state.messages.push({ role: 'user', content: text, time: nowTime() });
+  state.isSending = true;
+  renderMessages();
+  updateSendButton();
+
+  // ذخیره کاربر در Supabase
+  await saveMessageToCloud('user', text);
+
+  // فراخوانی هوش مصنوعی
+  try {
+    const reply = await callAI(state.messages);
+    state.messages.push({ role: 'assistant', content: reply, time: nowTime() });
+    await saveMessageToCloud('assistant', reply);
+  } catch (err) {
+    const errMsg = '⚠️ خطا در اتصال به هوش مصنوعی: ' + (err.message || 'نامشخص') +
+      '\nلطفاً اینترنت را بررسی کن یا در تنظیمات کلید API بگذار.';
+    state.messages.push({ role: 'assistant', content: errMsg, time: nowTime() });
+  }
+
+  state.isSending = false;
+  try {
+    localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages));
+  } catch (e) {}
+  renderMessages();
+  updateSendButton();
+}
+
+function updateSendButton() {
+  document.getElementById('sendBtn').disabled = state.isSending;
+}
+
+/* ===== AI Backends ===== */
+async function callAI(messages) {
+  if (state.aiMode === 'gemini' && state.apiKey) return await callGemini(messages);
+  if (state.aiMode === 'openrouter' && state.apiKey) return await callOpenAICompat(messages);
+  return await callFreePollinations(messages);
+}
+
+function buildApiMessages(messages) {
+  const out = [{ role: 'system', content: state.systemPrompt }];
+  const recent = messages.filter(m => !m.welcome).slice(-16);
+  for (const m of recent) {
+    out.push({ role: m.role, content: m.content });
+  }
+  return out;
+}
+
+async function callFreePollinations(messages) {
+  const apiMsgs = buildApiMessages(messages);
+  const res = await fetch('https://text.pollinations.ai/openai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'openai', messages: apiMsgs, temperature: 0.7 })
+  });
+  if (!res.ok) {
+    const lastUser = [...messages].reverse().find(m => m.role === 'user');
+    const prompt = state.systemPrompt + '\nکاربر: ' + (lastUser ? lastUser.content : '');
+    const res2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
+    if (!res2.ok) throw new Error('سرویس رایگان پاسخ نداد');
+    return (await res2.text()).trim();
+  }
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('پاسخ خالی بود');
+  return content.trim();
+}
+
+async function callGemini(messages) {
+  const historyText = messages
+    .filter(m => !m.welcome)
+    .slice(-10)
+    .map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content)
+    .join('\n');
+
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' +
+    encodeURIComponent(state.apiKey);
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: state.systemPrompt }] },
+      contents: [{
+        role: 'user',
+        parts: [{ text: historyText + '\n\nپاسخ بده به فارسی:' }]
+      }]
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error('Gemini: ' + res.status + ' ' + errText.slice(0, 80));
+  }
+  const data = await res.json();
+  const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!content) throw new Error('پاسخ Gemini خالی بود');
+  return content.trim();
+}
+
+async function callOpenAICompat(messages) {
+  const apiMsgs = buildApiMessages(messages);
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + state.apiKey
+    },
+    body: JSON.stringify({
+      model: 'meta-llama/llama-3.1-8b-instruct:free',
+      messages: apiMsgs
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error('API: ' + res.status + ' ' + t.slice(0, 80));
+  }
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('پاسخ خالی بود');
+  return content.trim();
+}
+
+/* ===== Voice ===== */
+let recognition = null;
+let isRecording = false;
+
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    showToast('مرورگر تو از ضبط صدا پشتیبانی نمی‌کند', true);
+    return;
+  }
+  const micBtn = document.getElementById('micBtn');
+
+  if (isRecording) {
+    try { recognition.stop(); } catch (e) {}
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = 'fa-IR';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    micBtn.classList.add('recording');
+    showToast('🎤 صحبت کن...');
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    msgInput.value = (msgInput.value ? msgInput.value + ' ' : '') + transcript;
+    msgInput.style.height = 'auto';
+    msgInput.style.height = Math.min(msgInput.scrollHeight, 96) + 'px';
+  };
+  recognition.onerror = () => showToast('خطا در ضبط صدا', true);
+  recognition.onend = () => {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+  };
+  try { recognition.start(); } catch (e) { showToast('امکان شروع نیست', true); }
+}
+
+/* ===== Chat management ===== */
+async function newChat() {
+  if (state.messages.length > 1 && !confirm('چت جدید شروع بشه؟ پیام‌های فعلی از سرور هم پاک می‌شن.')) return;
+
+  showToast('در حال پاک کردن...');
+  await clearCloudMessages();
+  state.messages = [];
+  try { localStorage.removeItem(LS.messagesCache); } catch (e) {}
+
+  const welcome = `سلام ${state.user.name}! 👋 چت جدید آماده است. سوالت رو بپرس.`;
+  state.messages.push({
+    role: 'assistant',
+    content: welcome,
+    time: nowTime(),
+    welcome: true
+  });
+
+  renderMessages();
+  showToast('✨ چت جدید آماده است');
+}
+
+async function clearAllChats() {
+  if (!confirm('همه تاریخچه از سرور هم پاک بشه؟')) return;
+  await clearCloudMessages();
+  state.messages = [];
+  try { localStorage.removeItem(LS.messagesCache); } catch (e) {}
+  closeProfileModal();
+  renderMessages();
+  showToast('تاریخچه پاک شد');
+}
+
+/* ===== Profile ===== */
+function openProfileModal() {
+  document.getElementById('aiModeSelect').value = state.aiMode;
+  document.getElementById('apiKeyInput').value = state.apiKey;
+  document.getElementById('systemPromptInput').value = state.systemPrompt;
+  toggleApiKeyVisibility();
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function closeProfileModal() {
+  document.getElementById('profileModal').classList.add('hidden');
+}
+
+function toggleApiKeyVisibility() {
+  const mode = document.getElementById('aiModeSelect').value;
+  document.getElementById('apiKeyField').classList.toggle('hidden', mode === 'free');
+}
+
+document.getElementById('aiModeSelect').addEventListener('change', toggleApiKeyVisibility);
+
+function saveProfile() {
+  const mode = document.getElementById('aiModeSelect').value;
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const sys = document.getElementById('systemPromptInput').value.trim() ||
+    'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر.';
+
+  state.aiMode = mode;
+  state.apiKey = key;
+  state.systemPrompt = sys;
+
+  localStorage.setItem(LS.aiMode, mode);
+  localStorage.setItem(LS.apiKey, key);
+  localStorage.setItem(LS.systemPrompt, sys);
+
+  closeProfileModal();
+  showToast('تنظیمات ذخیره شد ✅');
+}
+
+function logout() {
+  if (!confirm('از حساب خارج می‌شوی؟')) return;
+  localStorage.removeItem(LS.username);
+  state.user = null;
+  state.messages = [];
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginUsername').value = '';
+}
+
+/* ===== Init ===== */
+document.addEventListener('DOMContentLoaded', async () => {
+  const ok = await tryAutoLogin();
+  document.getElementById('screen-loading').classList.add('hidden');
+  if (!ok) {
+    document.getElementById('screen-login').classList.remove('hidden');
+  }
+});
+
+document.getElementById('profileModal').addEventListener('click', (e) => {
+  if (e.target.id === 'profileModal') closeProfileModal();
+});
+</script>
+</body>
+</html>

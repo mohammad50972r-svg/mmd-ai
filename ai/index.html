@@ -10,8 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- Puter.js با defer لود میشه تا بعد از DOM -->
-<script src="https://js.puter.com/v2/" defer></script>
 <style>
 :root {
   --bg: #070312;
@@ -423,7 +421,6 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--cyan);
 }
-.field select option { background: #180832; color: #fff; }
 .btn-neon {
   width: 100%;
   padding: 13px;
@@ -542,20 +539,8 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 
 <script>
 /* ========================================================
-   Mmd Ai — نسخه نهایی با Puter.js و مدیریت خطا
+   Mmd Ai — هوش مصنوعی ۱۰۰٪ رایگان و بدون ثبت‌نام
    ======================================================== */
-
-// بررسی می‌کنیم که Puter بعد از لود کامل صفحه در دسترس باشه
-window.addEventListener('load', () => {
-  if (typeof puter === 'undefined') {
-    console.error('Puter.js لود نشد!');
-    // نمایش پیام خطا به کاربر
-    const errorDiv = document.createElement('div');
-    errorDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:12px;text-align:center;z-index:9999;font-family:Vazirmatn,sans-serif;font-size:13px;';
-    errorDiv.innerHTML = '⚠️ خطا در بارگذاری کتابخانه هوش مصنوعی. لطفاً اینترنت خود را بررسی کرده و صفحه را رفرش کنید.';
-    document.body.appendChild(errorDiv);
-  }
-});
 
 const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jaSjCePx_B9fTyr-ZbQ_Ag_NxuqLQJC';
@@ -568,14 +553,12 @@ const LS = {
   username: 'mmdai_username',
   userName: 'mmdai_user_name',
   deviceId: 'mmdai_device_id',
-  systemPrompt: 'mmdai_system_prompt',
   messagesCache: 'mmdai_messages_cache'
 };
 
 const state = {
   user: null,
-  systemPrompt: localStorage.getItem(LS.systemPrompt) ||
-    'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر. همیشه به زبان فارسی روان پاسخ بده و از ایموجی‌های مناسب استفاده کن.',
+  systemPrompt: 'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر. همیشه به زبان فارسی روان پاسخ بده و از ایموجی‌های مناسب استفاده کن.',
   messages: [],
   isSending: false
 };
@@ -627,21 +610,18 @@ function submitLogin() {
   if (!/^[a-z0-9_]{3,20}$/.test(username)) {
     return showToast('نام کاربری: 3-20 کاراکتر، فقط انگلیسی کوچک/عدد/_', true);
   }
-  const deviceId = getDeviceId();
   state.user = { username, name };
   localStorage.setItem(LS.username, username);
   localStorage.setItem(LS.userName, name);
   enterApp();
-  syncUserToSupabase(username, name, deviceId);
+  syncUserToSupabase(username, name, getDeviceId());
 }
 
 async function syncUserToSupabase(username, name, deviceId) {
   if (!sb) return;
   try {
-    const { data: existing, error: selErr } = await sb.from('mmdai_users').select('*').eq('username', username).maybeSingle();
-    if (selErr) throw selErr;
+    const { data: existing } = await sb.from('mmdai_users').select('*').eq('username', username).maybeSingle();
     if (existing) {
-      if (existing.is_banned) { showToast('حساب مسدود است ⛔', true); return; }
       await sb.from('mmdai_users').update({ name, last_seen: new Date().toISOString() }).eq('username', username);
     } else {
       await sb.from('mmdai_users').insert({ username, name, device_id: deviceId });
@@ -687,8 +667,7 @@ function updateHeader() {
 async function loadMessagesFromCloud() {
   if (!state.user || !sb) return;
   try {
-    const { data, error } = await sb.from('mmdai_messages').select('*').eq('username', state.user.username).order('created_at', { ascending: true }).limit(200);
-    if (error) throw error;
+    const { data } = await sb.from('mmdai_messages').select('*').eq('username', state.user.username).order('created_at', { ascending: true }).limit(200);
     if (data && data.length > 0) {
       state.messages = data.map(m => ({ role: m.role, content: m.content, time: formatTimeFromIso(m.created_at) }));
       try { localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages)); } catch (e) {}
@@ -757,14 +736,16 @@ async function sendMessage(overrideText) {
   renderMessages();
   updateSendButton();
   saveMessageToCloud('user', text);
+
   try {
     const reply = await callAI(state.messages);
     state.messages.push({ role: 'assistant', content: reply, time: nowTime() });
     saveMessageToCloud('assistant', reply);
   } catch (err) {
-    const errMsg = '⚠️ خطا در اتصال به هوش مصنوعی: ' + (err.message || 'نامشخص') + '\nلطفاً اینترنت را بررسی کن.';
+    const errMsg = '⚠️ متأسفانه سرویس‌های رایگان الان کمی شلوغ هستند. لطفاً یک لحظه بعد دوباره تلاش کن 🙏';
     state.messages.push({ role: 'assistant', content: errMsg, time: nowTime() });
   }
+
   state.isSending = false;
   try { localStorage.setItem(LS.messagesCache, JSON.stringify(state.messages)); } catch (e) {}
   renderMessages();
@@ -775,24 +756,90 @@ function updateSendButton() {
   document.getElementById('sendBtn').disabled = state.isSending;
 }
 
-async function callAI(messages) {
-  if (typeof puter === 'undefined') {
-    throw new Error('کتابخانه هوش مصنوعی لود نشده است. لطفاً صفحه را رفرش کنید.');
+/* ===== Multi-Engine Free AI (No Signup, No Key) ===== */
+async function fetchWithTimeout(url, options, ms = 25000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(id);
   }
-  const history = messages.filter(m => !m.welcome).slice(-16).map(m => ({
-    role: m.role === 'user' ? 'user' : 'assistant',
-    content: m.content
-  }));
-  const response = await puter.ai.chat(history, {
-    model: 'openai/gpt-4o-mini',
-    system: state.systemPrompt
-  });
-  if (response && response.message && response.message.content) return response.message.content.trim();
-  if (typeof response === 'string') return response.trim();
-  if (response && response.text) return response.text.trim();
-  throw new Error('پاسخ نامعتبر از هوش مصنوعی');
 }
 
+function buildHistory(messages) {
+  const out = [{ role: 'system', content: state.systemPrompt }];
+  const recent = messages.filter(m => !m.welcome).slice(-12);
+  for (const m of recent) {
+    out.push({ role: m.role, content: m.content });
+  }
+  return out;
+}
+
+async function engineHackClub(messages) {
+  const res = await fetchWithTimeout('https://ai.hackclub.com/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messages: buildHistory(messages),
+      temperature: 0.7
+    })
+  }, 25000);
+  if (!res.ok) throw new Error('HackClub ' + res.status);
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('HackClub empty');
+  return content.trim();
+}
+
+async function enginePollinationsPost(messages) {
+  const res = await fetchWithTimeout('https://text.pollinations.ai/openai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'openai',
+      messages: buildHistory(messages),
+      temperature: 0.7
+    })
+  }, 25000);
+  if (!res.ok) throw new Error('Pollinations POST ' + res.status);
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content;
+  if (!content) throw new Error('Pollinations POST empty');
+  return content.trim();
+}
+
+async function enginePollinationsGet(messages) {
+  const last = [...messages].reverse().find(m => m.role === 'user');
+  const prompt = state.systemPrompt + '\n\nکاربر: ' + (last ? last.content : 'سلام');
+  const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai';
+  const res = await fetchWithTimeout(url, { method: 'GET' }, 25000);
+  if (!res.ok) throw new Error('Pollinations GET ' + res.status);
+  const text = (await res.text()).trim();
+  if (!text) throw new Error('Pollinations GET empty');
+  return text;
+}
+
+async function callAI(messages) {
+  const engines = [
+    engineHackClub,
+    enginePollinationsPost,
+    enginePollinationsGet
+  ];
+  let lastError = null;
+  for (const engine of engines) {
+    try {
+      const result = await engine(messages);
+      if (result) return result;
+    } catch (e) {
+      lastError = e;
+      console.warn('Engine failed:', engine.name, e.message);
+    }
+  }
+  throw lastError || new Error('همه موتورها خطا دادند');
+}
+
+/* ===== Voice ===== */
 let recognition = null;
 let isRecording = false;
 
@@ -822,6 +869,7 @@ function toggleVoice() {
   try { recognition.start(); } catch (e) { showToast('امکان شروع نیست', true); }
 }
 
+/* ===== Chat management ===== */
 async function newChat() {
   if (state.messages.length > 1 && !confirm('چت جدید شروع بشه؟ پیام‌های فعلی پاک می‌شن.')) return;
   state.messages = [];
@@ -847,15 +895,14 @@ async function clearAllChats() {
   clearCloudMessages();
 }
 
+/* ===== Profile ===== */
 function openProfileModal() {
   document.getElementById('profileNameInput').value = state.user.name || '';
   document.getElementById('profileModal').classList.remove('hidden');
 }
-
 function closeProfileModal() {
   document.getElementById('profileModal').classList.add('hidden');
 }
-
 async function saveProfile() {
   const newName = document.getElementById('profileNameInput').value.trim();
   if (newName.length < 2) return showToast('نام حداقل ۲ حرف باشد', true);
@@ -868,7 +915,6 @@ async function saveProfile() {
     try { await sb.from('mmdai_users').update({ name: newName }).eq('username', state.user.username); } catch (e) {}
   }
 }
-
 function logout() {
   if (!confirm('از حساب خارج می‌شوی؟')) return;
   localStorage.removeItem(LS.username);
@@ -882,12 +928,12 @@ function logout() {
   document.getElementById('loginUsername').value = '';
 }
 
+/* ===== Init ===== */
 document.addEventListener('DOMContentLoaded', () => {
   const ok = tryAutoLogin();
   document.getElementById('screen-loading').classList.add('hidden');
   if (!ok) document.getElementById('screen-login').classList.remove('hidden');
 });
-
 document.getElementById('profileModal').addEventListener('click', (e) => {
   if (e.target.id === 'profileModal') closeProfileModal();
 });

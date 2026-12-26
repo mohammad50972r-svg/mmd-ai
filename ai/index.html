@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Puter.js برای هوش مصنوعی رایگان و بدون کلید -->
+<script src="https://js.puter.com/v2/"></script>
 <style>
 :root {
   --bg: #070312;
@@ -557,32 +559,18 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
   </footer>
 </div>
 
-<!-- ===== Profile Modal ===== -->
+<!-- ===== Profile Modal (ساده‌شده) ===== -->
 <div id="profileModal" class="modal-backdrop hidden">
   <div class="modal-card">
-    <h2>👤 پروفایل و تنظیمات</h2>
-    <p class="sub">تنظیمات هوش مصنوعی Mmd Ai (روی این دستگاه ذخیره می‌شن)</p>
+    <h2>👤 پروفایل</h2>
+    <p class="sub">اطلاعات حساب شما</p>
 
     <div class="field">
-      <label>حالت هوش مصنوعی</label>
-      <select id="aiModeSelect">
-        <option value="free">رایگان داخلی (بدون کلید)</option>
-        <option value="gemini">Gemini (کلید خودت)</option>
-        <option value="openrouter">OpenRouter / Groq (کلید خودت)</option>
-      </select>
+      <label>نام شما</label>
+      <input id="profileNameInput" type="text" maxlength="25" placeholder="نام شما">
     </div>
 
-    <div class="field hidden" id="apiKeyField">
-      <label>API Key</label>
-      <input id="apiKeyInput" type="password" placeholder="کلید API را وارد کن" dir="ltr">
-    </div>
-
-    <div class="field">
-      <label>شخصیت / دستور سیستم</label>
-      <textarea id="systemPromptInput" rows="3" placeholder="مثلاً: تو یک دستیار مهربان فارسی‌زبان هستی..."></textarea>
-    </div>
-
-    <button class="btn-neon" onclick="saveProfile()">ذخیره تنظیمات ✨</button>
+    <button class="btn-neon" onclick="saveProfile()">ذخیره نام ✨</button>
     <button class="btn-ghost" onclick="clearAllChats()">🧹 پاک کردن تاریخچه چت</button>
     <button class="btn-ghost" onclick="logout()" style="color:#f87171;border-color:rgba(239,68,68,.4);">🚪 خروج از حساب</button>
     <button class="btn-ghost" onclick="closeProfileModal()">بستن</button>
@@ -593,7 +581,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; }
 
 <script>
 /* ========================================================
-   Mmd Ai — نسخه ورود فوری + ذخیره‌سازی محلی و ابری
+   Mmd Ai — نسخه نهایی با هوش مصنوعی رایگان Puter.js
    ======================================================== */
 
 const SUPABASE_URL = 'https://fotrbehjztuqjbodgwqy.supabase.co';
@@ -610,16 +598,12 @@ const LS = {
   username: 'mmdai_username',
   userName: 'mmdai_user_name',
   deviceId: 'mmdai_device_id',
-  aiMode: 'mmdai_mode',
-  apiKey: 'mmdai_apikey',
   systemPrompt: 'mmdai_system_prompt',
   messagesCache: 'mmdai_messages_cache'
 };
 
 const state = {
   user: null,
-  aiMode: localStorage.getItem(LS.aiMode) || 'free',
-  apiKey: localStorage.getItem(LS.apiKey) || '',
   systemPrompt: localStorage.getItem(LS.systemPrompt) ||
     'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر. همیشه به زبان فارسی روان پاسخ بده و از ایموجی‌های مناسب استفاده کن.',
   messages: [],
@@ -894,7 +878,7 @@ async function sendMessage(overrideText) {
     saveMessageToCloud('assistant', reply);
   } catch (err) {
     const errMsg = '⚠️ خطا در اتصال به هوش مصنوعی: ' + (err.message || 'نامشخص') +
-      '\nلطفاً اینترنت را بررسی کن یا در تنظیمات کلید API بگذار.';
+      '\nلطفاً اینترنت را بررسی کن.';
     state.messages.push({ role: 'assistant', content: errMsg, time: nowTime() });
   }
 
@@ -910,100 +894,34 @@ function updateSendButton() {
   document.getElementById('sendBtn').disabled = state.isSending;
 }
 
-/* ===== AI Backends ===== */
+/* ===== AI Backend (Puter.js) ===== */
 async function callAI(messages) {
-  if (state.aiMode === 'gemini' && state.apiKey) return await callGemini(messages);
-  if (state.aiMode === 'openrouter' && state.apiKey) return await callOpenAICompat(messages);
-  return await callFreePollinations(messages);
-}
-
-function buildApiMessages(messages) {
-  const out = [{ role: 'system', content: state.systemPrompt }];
-  const recent = messages.filter(m => !m.welcome).slice(-16);
-  for (const m of recent) {
-    out.push({ role: m.role, content: m.content });
-  }
-  return out;
-}
-
-async function callFreePollinations(messages) {
-  const apiMsgs = buildApiMessages(messages);
-  const res = await fetch('https://text.pollinations.ai/openai', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'openai', messages: apiMsgs, temperature: 0.7 })
-  });
-
-  if (!res.ok) {
-    const lastUser = [...messages].reverse().find(m => m.role === 'user');
-    const prompt = state.systemPrompt + '\nکاربر: ' + (lastUser ? lastUser.content : '');
-    const res2 = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
-    if (!res2.ok) throw new Error('سرویس رایگان پاسخ نداد');
-    return (await res2.text()).trim();
-  }
-
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('پاسخ خالی بود');
-  return content.trim();
-}
-
-async function callGemini(messages) {
-  const historyText = messages
+  // ۱. ساخت تاریخچه مکالمه برای Puter.js
+  const history = messages
     .filter(m => !m.welcome)
-    .slice(-10)
-    .map(m => (m.role === 'user' ? 'کاربر: ' : 'دستیار: ') + m.content)
-    .join('\n');
+    .slice(-16)
+    .map(m => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.content
+    }));
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' +
-    encodeURIComponent(state.apiKey);
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: state.systemPrompt }] },
-      contents: [{
-        role: 'user',
-        parts: [{ text: historyText + '\n\nپاسخ بده به فارسی:' }]
-      }]
-    })
+  // ۲. ارسال درخواست به مدل GPT-4o (رایگان و بدون کلید)
+  const response = await puter.ai.chat(history, {
+    model: 'gpt-4o-mini', // مدل سریع و رایگان
+    system: state.systemPrompt
   });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error('Gemini: ' + res.status + ' ' + errText.slice(0, 80));
+  // ۳. استخراج متن پاسخ
+  if (response && response.message && response.message.content) {
+    return response.message.content.trim();
   }
-
-  const data = await res.json();
-  const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!content) throw new Error('پاسخ Gemini خالی بود');
-  return content.trim();
-}
-
-async function callOpenAICompat(messages) {
-  const apiMsgs = buildApiMessages(messages);
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + state.apiKey
-    },
-    body: JSON.stringify({
-      model: 'meta-llama/llama-3.1-8b-instruct:free',
-      messages: apiMsgs
-    })
-  });
-
-  if (!res.ok) {
-    const t = await res.text();
-    throw new Error('API: ' + res.status + ' ' + t.slice(0, 80));
+  if (typeof response === 'string') {
+    return response.trim();
   }
-
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('پاسخ خالی بود');
-  return content.trim();
+  if (response && response.text) {
+    return response.text.trim();
+  }
+  throw new Error('پاسخ نامعتبر از هوش مصنوعی');
 }
 
 /* ===== Voice ===== */
@@ -1084,12 +1002,9 @@ async function clearAllChats() {
   clearCloudMessages();
 }
 
-/* ===== Profile ===== */
+/* ===== Profile (ساده‌شده) ===== */
 function openProfileModal() {
-  document.getElementById('aiModeSelect').value = state.aiMode;
-  document.getElementById('apiKeyInput').value = state.apiKey;
-  document.getElementById('systemPromptInput').value = state.systemPrompt;
-  toggleApiKeyVisibility();
+  document.getElementById('profileNameInput').value = state.user.name || '';
   document.getElementById('profileModal').classList.remove('hidden');
 }
 
@@ -1097,29 +1012,24 @@ function closeProfileModal() {
   document.getElementById('profileModal').classList.add('hidden');
 }
 
-function toggleApiKeyVisibility() {
-  const mode = document.getElementById('aiModeSelect').value;
-  document.getElementById('apiKeyField').classList.toggle('hidden', mode === 'free');
-}
+async function saveProfile() {
+  const newName = document.getElementById('profileNameInput').value.trim();
+  if (newName.length < 2) return showToast('نام حداقل ۲ حرف باشد', true);
 
-document.getElementById('aiModeSelect').addEventListener('change', toggleApiKeyVisibility);
-
-function saveProfile() {
-  const mode = document.getElementById('aiModeSelect').value;
-  const key = document.getElementById('apiKeyInput').value.trim();
-  const sys = document.getElementById('systemPromptInput').value.trim() ||
-    'تو Mmd Ai هستی، یک دستیار هوش مصنوعی فارسی‌زبان، مهربان، دقیق و مختصر.';
-
-  state.aiMode = mode;
-  state.apiKey = key;
-  state.systemPrompt = sys;
-
-  localStorage.setItem(LS.aiMode, mode);
-  localStorage.setItem(LS.apiKey, key);
-  localStorage.setItem(LS.systemPrompt, sys);
-
+  state.user.name = newName;
+  localStorage.setItem(LS.userName, newName);
+  updateHeader();
   closeProfileModal();
-  showToast('تنظیمات ذخیره شد ✅');
+  showToast('نام ذخیره شد ✅');
+
+  // آپدیت در Supabase
+  if (sb) {
+    try {
+      await sb.from('mmdai_users')
+        .update({ name: newName })
+        .eq('username', state.user.username);
+    } catch (e) {}
+  }
 }
 
 function logout() {
